@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "leonium86"
+            }
+        ],
+        "Description": "Add subtle uniform gaps around quick-tiled and snapped windows",
+        "Icon": "preferences-system-windows",
+        "Id": "window-gaps",
+        "License": "MIT",
+        "Name": "Window Gaps"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -4,6 +4,39 @@
 
 ---
 
+## 2026-12-27 (e) — Theme Third-Party Tray Icons, Active Window Border Glow & Window Gaps
+
+**Base commit:** `517c71c` (`main`)  
+**Issues reported:**
+1. Third-party system tray icons (Discord flatpak sending raw ARGB32 `IconPixmap`, plus future apps) rendered pure white instead of following the active Hololive theme.
+2. Inactive windows were desaturated/dimmed (`diminactiveEnabled=true`, `Strength=50`) instead of highlighting the active window with a theme-colored border glow.
+3. Tiled/snapped windows sat flush edge-to-edge with no spacing between them.
+
+### What Changed
+- **Third-party tray icon theming ([`kde/tray-tint/`](kde/tray-tint/)):**
+  - Added `hololive-tray-tint.py` (installed to `~/.local/bin/hololive-tray-tint`) + `hololive-tray-tint.service` (user systemd unit).
+  - Watches `org.kde.StatusNotifierWatcher` (Plasma 6.8.4 compiles `org.kde.plasma.systemtray.so` + `libsystemtrayplugin.so` so QML overrides are not possible). For any third-party app with monochrome/light raw `IconPixmap` pixels (Discord now + future apps like Slack, Vesktop, Spotify, Telegram, Steam, etc.), re-tints neutral silhouette pixels to the active theme's `$PRIMARY` while preserving colorful unread badges (e.g. Discord's red dot) and dark cutouts.
+  - Publishes a mirror `StatusNotifierItem` forwarding `Activate`, `SecondaryActivate`, `Scroll`, `ContextMenu`, `ToolTip`, and a transparent `com.canonical.dbusmenu` proxy at `/MenuBar`. Hides the original item via `disabledStatusNotifiers` while mirrored and restores it cleanly on exit/`SIGTERM`.
+  - Reloads live on `SIGUSR1` (sent by `themes/apply-theme.sh`) and 2 s file polling.
+  - **Fix caught during verification:** Moved `_setup_menu_proxy()` before `refresh_all_props()` so `Menu` advertises `/MenuBar` immediately on startup (not `/`), and switched signal setup to `GLibUnix.signal_add` when available to eliminate PyGObject deprecation warnings.
+- **Active window border glow ([`kde/kwin-effects/active-glow/`](kde/kwin-effects/active-glow/), [`kde/config/kwinrc`](kde/config/kwinrc), [`themes/apply-theme.sh`](themes/apply-theme.sh)):**
+  - Disabled `diminactiveEnabled=false` live and in repo `kwinrc` (unloaded `diminactive` live).
+  - Added Breeze shadow glow (`ShadowColor=$PRIMARY`, `ShadowSize=ShadowLarge`, `ShadowStrength=180`) in `themes/apply-theme.sh` (works immediately without `sudo` on SSD windows).
+  - Created & compiled `kwin_active_glow.so` (KWin 6.8.4 C++ OpenGL SDF rounded-rect gradient border + soft outer glow for **all** active normal windows, both SSD & CSD/borderless like Kitty, Firefox, Discord). Reads `[Effect-activeglow]` (`BorderColor`, `BorderColor2`, `BorderWidth`, `GlowRadius`, `GlowOpacity`, `CornerRadius`) from `kwinrc` and reloads on `KWin.reconfigure`.
+  - **Build fixes caught:** Used individual `KF6Config`/`KF6CoreAddons` + `Qt6::Widgets`, `ADD_LIBRARY(... MODULE)` + `CMAKE_AUTOMOC_MACRO_NAMES` so `qt_plugin_instance` is exported, per-`EffectWindow` signal connections (KWin 6.8.4 moved `windowFrameGeometryChanged`/`windowMaximizedStateChanged`), `!epoxy_is_desktop_gl()`, `(*map)[i]`, and `KDEInstallDirs6` so `cmake --install` targets `/usr/lib64/qt6/plugins/kwin/effects/plugins/`.
+- **Window gaps ([`kde/kwin-scripts/window-gaps/`](kde/kwin-scripts/window-gaps/), [`kde/config/kwinrc`](kde/config/kwinrc)):**
+  - Added `window-gaps` KWin 6 JS script (`GAP = 8 px`, uniform outer & inner gaps on quick-tiled/snapped windows; keeps full-maximized, fullscreen, floating, and custom-tiled windows clean; skips `win.tile && win.quickTileMode === 0` so quick-tiles still get gaps).
+  - Bumped `[Tiling]` `padding` from `4` → `8` in both repo & live `kwinrc`.
+- **Installer & docs:** Wired `tray-tint` & `active-glow` into [`kde/setup-kde.sh`](kde/setup-kde.sh), added `kde/kwin-effects/active-glow/build/` to [`.gitignore`](.gitignore), and updated [`kde/README.md`](kde/README.md) & [`themes/README.md`](themes/README.md).
+
+### Verification
+- `hololive-tray-tint.service` active and running with **zero** warnings after `GLibUnix` fix; Discord mirror (`hololive_tint_discord_status_icon_1`) exposes `Menu: /MenuBar`, `MenuProxy GetLayout` returns `rev: 2, children: 10`, primary logo pixels re-tinted to exact `calli` `#ff3b52` (`(255, 59, 82)`), unread dot `(240, 71, 71)` preserved, original `discord_status_icon_1` hidden in `disabledStatusNotifiers`.
+- `diminactive` unloaded live; `window-gaps` loaded (`isScriptLoaded` → `true`); `padding=8` active.
+- `kwin_active_glow.so` compiled cleanly with `qt_plugin_instance` exported and install destination verified as `/usr/lib64/qt6/plugins/kwin/effects/plugins`.
+- **Manual step pending (sudo):** `sudo cmake --install ~/thinkpad/kde/kwin-effects/active-glow/build` (then log out/in or `gdbus call --session --dest org.kde.KWin --object-path /Effects --method org.kde.kwin.Effects.loadEffect kwin_active_glow`) to activate the CSD+SSD OpenGL border glow plugin.
+
+---
+
 ## 2026-12-27 (d) — Sync Repo `plasmashellrc` to Match Live Panel
 
 **Base commit:** `61ed187` (`main`)  
@@ -355,7 +388,7 @@
   - Emergency suspend: hold `Backspace + Space + Enter` for 2 seconds.
   - Validate anytime with `inputactions config issues`.
 - **Win11 shortcuts:** `Meta+Up`/`Down`/`Shift+Down` (`win11-window-shortcuts` KWin script), `Meta+Tab` Overview, `Meta+M` MinimizeAll, `Meta+Z` Tiles Editor, `Meta+Ctrl+D`/`F4` virtual desktops, `Meta+R` KRunner, `Meta+Shift+S` Spectacle snip (`Meta+Shift+R` region recording), `Ctrl+Alt+T` Kitty, `Ctrl+Shift+Esc` `btop++`.
-- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, Dim Inactive (50), opaque always-visible floating bottom panel (thickness 30), Dolphin menubar hidden.
+- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, active-window border glow (`kwin_active_glow` + Breeze shadow glow, replacing `diminactive`), `8 px` window gaps (`window-gaps` + `[Tiling] padding=8`), opaque always-visible floating bottom panel (thickness 30), Dolphin menubar hidden.
 
 ### `gdrive/` — Credential-Free Google Drive Mount ([`gdrive/README.md`](gdrive/README.md))
 - Mounts `gdrive:` → `~/GoogleDrive` via `--vfs-cache-mode full` (5G max cache, 24h max age, 15s poll).

@@ -18,6 +18,8 @@ CONFIG_SRC="$KDE_DIR/config"
 PLASMOID_SRC="$KDE_DIR/plasmoids"
 KWINSCRIPT_SRC="$KDE_DIR/kwin-scripts"
 INPUTACTIONS_SRC="$KDE_DIR/inputactions"
+TRAY_TINT_SRC="$KDE_DIR/tray-tint"
+ACTIVE_GLOW_SRC="$KDE_DIR/kwin-effects/active-glow"
 APPS_SRC="$KDE_DIR/applications"
 WALLPAPER_SRC="$KDE_DIR/wallpapers"
 
@@ -26,6 +28,8 @@ PLASMOID_DEST="$HOME/.local/share/plasma/plasmoids"
 KWINSCRIPT_DEST="$HOME/.local/share/kwin/scripts"
 INPUTACTIONS_CFG_DEST="$HOME/.config/inputactions/config.yaml"
 INPUTACTIONS_SCRIPT_DEST="$HOME/.local/bin/win11-vertical-swipe"
+TRAY_TINT_BIN_DEST="$HOME/.local/bin/hololive-tray-tint"
+TRAY_TINT_SVC_DEST="$HOME/.config/systemd/user/hololive-tray-tint.service"
 APPS_DEST="$HOME/.local/share/applications"
 
 MODE="install"
@@ -192,7 +196,7 @@ apply_kwin_settings() {
 
     if $DRY_RUN; then
         log "Merging managed KWin settings into $dst..."
-        echo "  [dry-run] merge [Effect-diminactive], [Plugins], [Windows], [Xwayland] into $dst"
+        echo "  [dry-run] merge [Effect-activeglow], [Effect-diminactive], [Plugins], [Windows], [Xwayland] into $dst"
         return
     fi
 
@@ -201,7 +205,7 @@ import sys, shutil
 from datetime import datetime
 
 dst_path, src_path = sys.argv[1], sys.argv[2]
-managed_sections = {"[Effect-diminactive]", "[Plugins]", "[Windows]", "[Xwayland]"}
+managed_sections = {"[Effect-activeglow]", "[Effect-diminactive]", "[Plugins]", "[Windows]", "[Xwayland]"}
 
 def parse_ini(path):
     sections = {}
@@ -703,6 +707,36 @@ install_inputactions() {
     return "$rc"
 }
 
+install_active_glow() {
+    [ -d "$ACTIVE_GLOW_SRC" ] || return 0
+    if [ ! -f "$ACTIVE_GLOW_SRC/CMakeLists.txt" ]; then
+        return 0
+    fi
+    if ! command -v cmake >/dev/null 2>&1; then
+        warn "cmake not found; skipped building kwin_active_glow effect."
+        return 0
+    fi
+    local build_dir="$ACTIVE_GLOW_SRC/build"
+    if $DRY_RUN; then
+        echo "  [dry-run] build kwin_active_glow -> $build_dir/kwin_active_glow.so"
+        echo "  [dry-run] sudo install kwin_active_glow.so -> /usr/lib64/qt6/plugins/kwin/effects/plugins/"
+        return 0
+    fi
+    log "Building KWin Active Window Glow effect..."
+    if ! (cmake -S "$ACTIVE_GLOW_SRC" -B "$build_dir" -DCMAKE_INSTALL_PREFIX=/usr >/dev/null 2>&1 \
+        && cmake --build "$build_dir" -j"$(nproc)" >/dev/null 2>&1); then
+        warn "Could not build kwin_active_glow (check kwin-devel / kf6-* deps); continuing."
+        return 0
+    fi
+    if [ ! -t 0 ] && ! sudo -n true >/dev/null 2>&1; then
+        warn "Built kwin_active_glow.so, skipped system install (sudo requires a password)."
+        warn "Install manually with: sudo cmake --install $build_dir"
+        return 0
+    fi
+    log "Installing kwin_active_glow effect (sudo required)..."
+    sudo cmake --install "$build_dir" >/dev/null 2>&1 || warn "Could not install kwin_active_glow.so."
+}
+
 do_install() {
     if $DO_INPUTACTIONS; then
         if ! install_inputactions; then
@@ -710,6 +744,8 @@ do_install() {
             warn "You can retry later with: ./kde/setup-kde.sh (or skip with --no-inputactions)."
         fi
     fi
+
+    install_active_glow || true
 
     log "Installing KDE wallpapers to $WALLPAPER_DEST..."
     run mkdir -p "$WALLPAPER_DEST"
@@ -763,6 +799,21 @@ do_install() {
         if [ -f "$INPUTACTIONS_SRC/win11-vertical-swipe" ]; then
             install_file_if_changed "$INPUTACTIONS_SRC/win11-vertical-swipe" "$INPUTACTIONS_SCRIPT_DEST"
             run chmod +x "$INPUTACTIONS_SCRIPT_DEST"
+        fi
+    fi
+
+    if [ -d "$TRAY_TINT_SRC" ]; then
+        log "Installing Hololive third-party tray icon tint proxy..."
+        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.py" ]; then
+            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.py" "$TRAY_TINT_BIN_DEST"
+            run chmod +x "$TRAY_TINT_BIN_DEST"
+        fi
+        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.service" ]; then
+            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.service" "$TRAY_TINT_SVC_DEST"
+            if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
+                systemctl --user daemon-reload >/dev/null 2>&1 || true
+                systemctl --user enable --now hololive-tray-tint.service >/dev/null 2>&1 || true
+            fi
         fi
     fi
 
@@ -948,6 +999,21 @@ do_save() {
         if [ -f "$INPUTACTIONS_SCRIPT_DEST" ]; then
             cp "$INPUTACTIONS_SCRIPT_DEST" "$INPUTACTIONS_SRC/win11-vertical-swipe"
             chmod +x "$INPUTACTIONS_SRC/win11-vertical-swipe"
+        fi
+    fi
+
+    if [ -d "$TRAY_TINT_SRC" ]; then
+        log "Installing Hololive third-party tray icon tint proxy..."
+        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.py" ]; then
+            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.py" "$TRAY_TINT_BIN_DEST"
+            run chmod +x "$TRAY_TINT_BIN_DEST"
+        fi
+        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.service" ]; then
+            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.service" "$TRAY_TINT_SVC_DEST"
+            if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
+                systemctl --user daemon-reload >/dev/null 2>&1 || true
+                systemctl --user enable --now hololive-tray-tint.service >/dev/null 2>&1 || true
+            fi
         fi
     fi
 

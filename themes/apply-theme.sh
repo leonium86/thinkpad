@@ -365,8 +365,10 @@ apply_kde_colorscheme() {
         echo "  [dry-run] plasma-apply-colorscheme $scheme_id"
         echo "  [dry-run] plasma-apply-desktoptheme $DESKTOP_THEME_ID"
         echo "  [dry-run] set kdeglobals [KDE] frameContrast=$FRAME_CONTRAST"
-        echo "  [dry-run] set breezerc [Common] OutlineEnabled=true, RoundedCorners=true"
+        echo "  [dry-run] set breezerc [Common] OutlineEnabled=true, RoundedCorners=true, ShadowColor=$PRIMARY, ShadowSize=ShadowLarge, ShadowStrength=180"
+        echo "  [dry-run] set kwinrc [Effect-activeglow] BorderColor=$PRIMARY, BorderColor2=$SECONDARY"
         echo "  [dry-run] KWin.reconfigure"
+        echo "  [dry-run] signal hololive-tray-tint.service (SIGUSR1)"
         return 0
     fi
 
@@ -630,11 +632,16 @@ EOF
         plasma-apply-desktoptheme "$DESKTOP_THEME_ID" >/dev/null 2>&1 || warn "Could not apply Plasma desktop theme '$DESKTOP_THEME_ID'."
     fi
 
-    # Ensure tuned dark-mode Breeze outline intensity is active
+    # Ensure tuned dark-mode Breeze outline/shadow glow and active-glow colors are synced
     if command -v kwriteconfig6 >/dev/null 2>&1; then
         kwriteconfig6 --file kdeglobals --group KDE --key frameContrast "$FRAME_CONTRAST" >/dev/null 2>&1 || true
         kwriteconfig6 --file breezerc --group Common --key OutlineEnabled true >/dev/null 2>&1 || true
         kwriteconfig6 --file breezerc --group Common --key RoundedCorners true >/dev/null 2>&1 || true
+        kwriteconfig6 --file breezerc --group Common --key ShadowColor "$(hex_to_rgb_csv "$PRIMARY")" >/dev/null 2>&1 || true
+        kwriteconfig6 --file breezerc --group Common --key ShadowSize ShadowLarge >/dev/null 2>&1 || true
+        kwriteconfig6 --file breezerc --group Common --key ShadowStrength 180 >/dev/null 2>&1 || true
+        kwriteconfig6 --file kwinrc --group Effect-activeglow --key BorderColor "$PRIMARY" >/dev/null 2>&1 || true
+        kwriteconfig6 --file kwinrc --group Effect-activeglow --key BorderColor2 "$SECONDARY" >/dev/null 2>&1 || true
     fi
 
     if command -v gdbus >/dev/null 2>&1; then
@@ -642,7 +649,12 @@ EOF
             --method org.kde.KWin.reconfigure >/dev/null 2>&1 || true
     fi
 
-    log "Applied KDE color scheme '$scheme_id' (windows, panel, GTK & outline frameContrast=$FRAME_CONTRAST)."
+    # Ask the third-party tray icon tint proxy (if running) to re-tint immediately
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl --user kill -s USR1 hololive-tray-tint.service >/dev/null 2>&1 || true
+    fi
+
+    log "Applied KDE color scheme '$scheme_id' (windows, panel, GTK, outline & border glow $PRIMARY)."
 }
 
 apply_launcher_theme() {
