@@ -1,2 +1,0 @@
-# Fix Intel backlight clamping on udev devices
-SUBSYSTEM=="backlight", ENV{ID_BACKLIGHT_CLAMP}="100%"

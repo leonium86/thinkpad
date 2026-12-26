@@ -1,6 +1,6 @@
 # KDE Plasma 6 (`kde/`)
 
-Optional **KDE Plasma 6** desktop preferences, GTK dark theme settings, custom plasmoids, KWin scripts, and wallpapers. Enabled via `./install.sh --with-kde`.
+**KDE Plasma 6** desktop preferences, GTK dark theme settings, custom plasmoids, KWin scripts, InputActions touchpad gestures, and wallpapers. Enabled by default in `./install.sh` (skip with `--no-kde`).
 
 ## Usage
 
@@ -65,7 +65,7 @@ Powered by [InputActions](https://github.com/InputActions/kwin) (`kwin_gestures`
 
 > Emergency suspend: hold `Backspace + Space + Enter` for 2 seconds. Validate anytime with `inputactions config issues`.
 
-InputActions is **included automatically** with **`./install.sh --with-kde`** and **`./kde/setup-kde.sh`** (use `--no-inputactions` to opt out; `--with-inputactions` is kept as an alias). Supports Fedora (`dnf`), Arch (`pacman`), Debian/Ubuntu (`apt-get`), and openSUSE (`zypper`), builds the latest stable release via the official [InputActions installer](https://github.com/InputActions/installer) (avoiding lagging third-party Copr builds on Plasma 6.8+), and cleans up temporary build files afterwards.
+InputActions is **included automatically** with **`./install.sh`** and **`./kde/setup-kde.sh`** (use `--no-inputactions` to opt out; `--with-inputactions` is kept as an alias). Supports Fedora (`dnf`), Arch (`pacman`), Debian/Ubuntu (`apt-get`), and openSUSE (`zypper`), builds the latest stable release via the official [InputActions installer](https://github.com/InputActions/installer) (avoiding lagging third-party Copr builds on Plasma 6.8+), and cleans up temporary build files afterwards.
 
 Manual Fedora install (if preferred):
 

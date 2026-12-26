@@ -4,6 +4,32 @@
 
 ---
 
+## 2026-12-27 (b) — Remove X270 Extras, Default Full Setup & Rename Repo to `thinkpad`
+
+**Base commit:** `aef0c7c` (`main`)  
+**Goal:** Drop X270-specific extras (`bdprochot`, external battery cutoff alert, backlight rule), simplify setup to a single clone-and-run command, and rename both the GitHub repo (`leonium86/dotfiles` → `leonium86/thinkpad`) and local directory (`~/dotfiles` → `~/thinkpad`).
+
+### What Changed
+- **Removed `thinkpad/x270/`** (`setup-x270.sh`, `README.md`, `battery-monitor/`, `bdprochot/`, `udev/99-backlight.rules`) and dropped `--with-x270` / `DO_X270` from [`install.sh`](install.sh).
+- **Simplified [`install.sh`](install.sh):**
+  - Enabled KDE Plasma 6, InputActions, and ThinkPad fan control **by default** (`DO_KDE=true`, `DO_INPUTACTIONS=true`, `DO_FANCONTROL=true`).
+  - Added `--no-kde` (also disables InputActions) and `--no-fancontrol` opt-outs; updated `--links-only` to also skip KDE, InputActions, and fan control.
+  - Kept `--with-kde`, `--with-inputactions`, `--with-fancontrol`, and `--with-t480` as backwards-compatible aliases.
+  - Updated `REPO_URL` (`https://github.com/leonium86/thinkpad.git`) and `DOTFILES_DIR` (`$HOME/thinkpad`).
+- **Updated repo path & docs:** [`fish/config.fish`](fish/config.fish) (`$HOME/thinkpad/themes/apply-theme.sh`), [`README.md`](README.md), [`kde/README.md`](kde/README.md), [`thinkpad/README.md`](thinkpad/README.md), [`thinkpad/fancontrol/README.md`](thinkpad/fancontrol/README.md), and the non-dated `Compiled Module Notes` in [`report.md`](report.md).
+- **Renamed repo & local machine wiring:**
+  - Renamed GitHub repo `leonium86/dotfiles` → `leonium86/thinkpad` via `gh repo rename`.
+  - Moved `~/dotfiles` → `~/thinkpad` and updated `origin` remote URL.
+  - Re-linked all 11 `~/.config/*` symlinks to `~/thinkpad/...` and updated `~/.gemini/config/AGENTS.md` pointer.
+  - Kept runtime paths (`~/.config/dotfiles-theme/`, `~/.local/share/wallpapers/dotfiles/`) unchanged per user choice.
+
+### Verification
+- `bash -n install.sh`, `fish -n fish/config.fish`, and `./install.sh --dry-run` verified.
+- Confirmed all 11 `~/.config/*` symlinks resolve cleanly under `~/thinkpad/`.
+- Confirmed `origin` remote points to `https://github.com/leonium86/thinkpad.git` and pushed cleanly to `main`.
+
+---
+
 ## 2026-12-27 — Reconcile Living Doc Drift & Configure Local Git Identity
 
 **Base commit:** `1e1291a` (`main`)  
@@ -291,18 +317,13 @@
 - **Google Drive fixes:** `UseDocumentOOoLockFile=false` (keeps `UseDocumentSystemFileLocking=true`) and `TempFileNextToLocalFile=false` so no `.~lock.*#` or `.tmp` files pollute Drive. **Avoid editing the same Drive file on two devices at once.**
 - **Revert extension:** `unopkg remove local.libreoffice.Microsoft365Dark`.
 
-### `thinkpad/` & `thinkpad/fancontrol/` — Shared T480 Baseline ([`thinkpad/README.md`](thinkpad/README.md), [`thinkpad/fancontrol/README.md`](thinkpad/fancontrol/README.md))
+### `thinkpad/` & `thinkpad/fancontrol/` — T480 Baseline ([`thinkpad/README.md`](thinkpad/README.md), [`thinkpad/fancontrol/README.md`](thinkpad/fancontrol/README.md))
 - **Design:** Preserves normal ThinkPad behavior — default mode is firmware EC **`auto`** (zero writes to `/proc/acpi/ibm/fan` until changed). **No** `PowerProfiles`/`tuned-ppd` coupling, and **no** sleep-mode, CPU governor, RAPL, undervolt, or battery-threshold changes. Stock KDE Power & Battery widget stays untouched.
 - **Sensors & safety (`/etc/thinkpad-fancontrol/config.json`):** Dynamic `coretemp`/`pch_*`/`acpitz`/`fan1_input` discovery (`iwlwifi*` display-only, excluded from CPU fan control); `restore_manual_on_boot: false`; `emergency_temp_c: 85.0` (recovers at `<= 77.0°C`); `max_sensor_failures: 3`; `PrepareForSleep` + `ExecStopPost` + `SIGTERM`/`SIGINT` restore EC `auto`.
 - **PolicyKit:** `allow_active=yes` for modes and levels `0–7`; `auth_admin_keep` for `disengaged`.
 - **Post-install reload (without reboot):** `sudo modprobe -r thinkpad_acpi && sudo modprobe thinkpad_acpi && sudo systemctl restart thinkpad-fancontrol.service`.
 - **T480 hardware check:** Verify Thunderbolt 3 NVM firmware `>= 20` (`/sys/bus/thunderbolt/devices/0-0/nvm_version`) and manual authorization (`/sys/bus/thunderbolt/devices/domain0/security`).
 - **Uninstall:** `./thinkpad/fancontrol/scripts/uninstall.sh --user` (or `sudo ... --all` / `--all --purge`); also cleans up legacy `org.thinkpad.plasma.t480fan` and `/usr/local/share/doc/thinkpad-t480-fancontrol`.
-
-### `thinkpad/x270/` — X270-Only Extras ([`thinkpad/x270/README.md`](thinkpad/x270/README.md))
-- **`battery-monitor/`:** User systemd service watching external `BAT1` and alerting when discharging at `<= 30%`.
-- **`bdprochot/`:** Disables `BD PROCHOT` immediately, on boot, and after suspend/resume to prevent false CPU throttling (requires `sudo`; CLI: `sudo /usr/local/bin/bdprochot status`).
-- **`udev/99-backlight.rules`:** Sets `ENV{ID_BACKLIGHT_CLAMP}="100%"` for Intel backlight devices.
 
 ---
 

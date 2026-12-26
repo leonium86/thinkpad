@@ -1,6 +1,6 @@
-# Leonium's Dotfiles
+# Leonium's ThinkPad Dotfiles
 
-Cross-distro Linux setup featuring selectable **Hololive VTuber** terminal/dev color themes (**Kitty + Fish + Starship + Fastfetch + bat + btop + tmux + Yazi + git-delta + Lazygit + Nano + Git + GitHub CLI + JetBrainsMono Nerd Font**), credential-free **Google Drive (`rclone`)** integration, **LibreOffice** styled after **Microsoft 365 Dark** with Office defaults, optional **KDE Plasma 6** preferences (with Windows 11 shortcuts), and shared **ThinkPad** hardware tooling built around the **T480** baseline (shared with the **X270**).
+Cross-distro Linux setup built around the **ThinkPad T480** baseline, featuring selectable **Hololive VTuber** terminal/dev color themes (**Kitty + Fish + Starship + Fastfetch + bat + btop + tmux + Yazi + git-delta + Lazygit + Nano + Git + GitHub CLI + JetBrainsMono Nerd Font**), credential-free **Google Drive (`rclone`)** integration, **LibreOffice** styled after **Microsoft 365 Dark** with Office defaults, **KDE Plasma 6** preferences (with Windows 11 shortcuts & InputActions touchpad gestures), and safe **ThinkPad fan control** (`thinkpad-fand` / `thinkpad-fanctl` / Plasma tray widget).
 
 Supports **Fedora (`dnf`)**, **Arch (`pacman`)**, **Ubuntu/Debian (`apt`)**, and **openSUSE (`zypper`)**.
 
@@ -8,44 +8,28 @@ Supports **Fedora (`dnf`)**, **Arch (`pacman`)**, **Ubuntu/Debian (`apt`)**, and
 
 ## Quick Start
 
-### Standard Install (Any Linux Machine)
-
 ```bash
-git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh
+git clone https://github.com/leonium86/thinkpad.git ~/thinkpad && ~/thinkpad/install.sh
 ```
 
 Or via `curl` (before `git` is installed):
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/leonium86/dotfiles/main/install.sh)"
-```
-
-### ThinkPad T480 (Fedora KDE + Shared Fan Control)
-
-```bash
-git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh --with-kde --with-fancontrol
-```
-
-*(`--with-t480` is kept as an alias for `--with-fancontrol`.)*
-
-### ThinkPad X270 (Shared Fan Control + X270 Extras)
-
-```bash
-git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh --with-kde --with-x270
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/leonium86/thinkpad/main/install.sh)"
 ```
 
 ---
 
 ## Installer Flags
 
+Everything runs by default (including KDE Plasma 6, InputActions, and ThinkPad fan control). Use flags to opt out or customize:
+
 | Flag | Description |
 | :--- | :--- |
-| `--with-kde` | Also run [`kde/setup-kde.sh`](kde/README.md) (KDE Plasma 6 theme, KWin, shortcuts, plasmoids, wallpapers & [InputActions](kde/README.md#windows-11-touchpad-gestures-inputactions) touchpad gestures) |
-| `--no-inputactions` | Skip building & installing the InputActions KWin plugin when using `--with-kde` |
-| `--with-inputactions` | Backwards-compatible alias for `--with-kde` (InputActions is now included by default) |
-| `--with-fancontrol` | Also run [`thinkpad/fancontrol/setup-fancontrol.sh`](thinkpad/fancontrol/README.md) (daemon, CLI & Plasma tray widget; EC `auto` default). Alias: `--with-t480` |
-| `--with-x270` | Also run [`thinkpad/x270/setup-x270.sh`](thinkpad/x270/README.md) (shared fan control + X270 battery monitor, BD PROCHOT fix, backlight rule) |
-| `--links-only` | Only symlink configs (skips packages, font, Google Drive, LibreOffice, and `chsh`) |
+| `--no-kde` | Skip [`kde/setup-kde.sh`](kde/README.md) (KDE Plasma 6 theme, KWin, shortcuts, plasmoids, wallpapers & [InputActions](kde/README.md#windows-11-touchpad-gestures-inputactions)) |
+| `--no-inputactions` | Skip building & installing the InputActions KWin plugin |
+| `--no-fancontrol` | Skip [`thinkpad/fancontrol/setup-fancontrol.sh`](thinkpad/fancontrol/README.md) (daemon, CLI & Plasma tray widget; EC `auto` default) |
+| `--links-only` | Only symlink configs (skips packages, font, Google Drive, LibreOffice, `chsh`, KDE & fan control) |
 | `--no-packages` | Skip package manager installs |
 | `--no-font` | Skip downloading JetBrainsMono Nerd Font |
 | `--no-gdrive` | Skip Google Drive `rclone` mount & bookmark setup |
@@ -56,14 +40,14 @@ git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/ins
 | `--dry-run` | Preview all actions without modifying anything |
 | `-h`, `--help` | Show usage help |
 
-> Existing files at target paths are automatically backed up with a `.bak.<timestamp>` suffix before symlinking or replacing.
+> Backwards-compatible aliases `--with-kde`, `--with-inputactions`, `--with-fancontrol`, and `--with-t480` are accepted. Existing files at target paths are automatically backed up with a `.bak.<timestamp>` suffix before symlinking or replacing.
 
 ---
 
 ## Repository Layout
 
 ```text
-dotfiles/
+thinkpad/
 ├── AGENTS.md                  # Repo workflow rules & KDE Plasma 6 guardrails
 ├── report.md                  # Dated engineering diary & compiled module notes
 ├── install.sh                 # Main cross-distro installer
@@ -81,10 +65,9 @@ dotfiles/
 ├── nano/nanorc                # Nano editor config (line numbers, syntax, 4-space tabs)
 ├── gdrive/                    # Credential-free Google Drive rclone setup (see gdrive/README.md)
 ├── libreoffice/               # Microsoft 365 Dark theme, Office defaults & Drive fixes (see libreoffice/README.md)
-├── kde/                       # Optional KDE Plasma 6 preferences (see kde/README.md)
-└── thinkpad/                  # Optional ThinkPad tooling (see thinkpad/README.md)
-    ├── fancontrol/            # Shared fan control daemon, CLI & Plasma 6 tray widget
-    └── x270/                  # X270-specific extras (battery monitor, BD PROCHOT, backlight)
+├── kde/                       # KDE Plasma 6 preferences (see kde/README.md)
+└── thinkpad/                  # ThinkPad tooling (see thinkpad/README.md)
+    └── fancontrol/            # Safe fan control daemon, CLI & Plasma 6 tray widget
 ```
 
 ---
@@ -116,5 +99,5 @@ All configs include inline `# Toggle:` comments for quick adjustments.
 - **[Hololive VTuber Themes (`themes/`)](themes/README.md)** — interactive dark-mode color palette switcher covering Kitty, Fish, Starship, Fastfetch, btop, tmux, git-delta, Yazi, Lazygit, KDE Plasma 6 color scheme/panel overlay/GTK/Breeze outlines, `AndromedaLauncher` gradients, and desktop/lock/login screen wallpapers. *(Prompts during `./install.sh`; switch anytime with `theme`.)*
 - **[Google Drive (`gdrive/`)](gdrive/README.md)** — `rclone` mount (`~/GoogleDrive`), OAuth login, Nautilus/Dolphin bookmarks, and LibreOffice Drive notes. *(On by default; skip with `--no-gdrive`.)*
 - **[LibreOffice (`libreoffice/`)](libreoffice/README.md)** — custom `Microsoft 365 Dark` theme, Tabbed Ribbon, `.docx`/`.xlsx`/`.pptx` defaults, `Calibri` (`Carlito`), `Excel A1` syntax, and Drive lock/temp fixes. *(On by default; skip with `--no-libreoffice`.)*
-- **[KDE Plasma 6 (`kde/`)](kde/README.md)** — Fedora Dark look & feel, KWin tiling, shortcuts, custom plasmoids, wallpapers, and `--save` snapshotting. *(Opt-in via `--with-kde`.)*
-- **[ThinkPad Tooling (`thinkpad/`)](thinkpad/README.md)** — shared safe fan control daemon/CLI/widget ([`fancontrol/`](thinkpad/fancontrol/README.md)) and X270 hardware extras ([`x270/`](thinkpad/x270/README.md)). *(Opt-in via `--with-fancontrol` or `--with-x270`.)*
+- **[KDE Plasma 6 (`kde/`)](kde/README.md)** — Breeze Dark look & feel, KWin tiling, Windows 11 shortcuts, InputActions gestures, custom plasmoids, wallpapers, and `--save` snapshotting. *(On by default; skip with `--no-kde`.)*
+- **[ThinkPad Tooling (`thinkpad/`)](thinkpad/README.md)** — safe fan control daemon/CLI/widget ([`fancontrol/`](thinkpad/fancontrol/README.md)). *(On by default; skip with `--no-fancontrol`.)*

@@ -1,20 +1,17 @@
 # ThinkPad Tooling (`thinkpad/`)
 
-Shared ThinkPad setup built around the **ThinkPad T480** standard baseline — preserving normal ThinkPad behavior (no `tuned-ppd`/power-profile coupling, and no sleep-mode, CPU governor, RAPL, undervolt, or battery-threshold changes).
+ThinkPad setup built around the **ThinkPad T480** standard baseline — preserving normal ThinkPad behavior (no `tuned-ppd`/power-profile coupling, and no sleep-mode, CPU governor, RAPL, undervolt, or battery-threshold changes).
 
 ## Install
 
-```bash
-# T480 (standard baseline)
-./install.sh --with-kde --with-fancontrol   # alias: --with-t480
+Included by default when running `./install.sh` (skip with `--no-fancontrol`), or standalone:
 
-# X270 (shared T480 standard + X270 extras)
-./install.sh --with-kde --with-x270
+```bash
+./thinkpad/fancontrol/setup-fancontrol.sh
 ```
 
-See the module guides for standalone flags and details:
-- **[`fancontrol/`](fancontrol/README.md)** — shared safe systemd/D-Bus daemon (`thinkpad-fand`), CLI (`thinkpad-fanctl`), PolicyKit rules, unit tests, and Plasma 6 tray widget (`org.thinkpad.plasma.fan`). Defaults to firmware EC `auto` (zero writes until switched).
-- **[`x270/`](x270/README.md)** — X270-only extras (external `BAT1 <= 30%` alert, BD PROCHOT boot/resume disable, and Intel backlight udev rule).
+See the module guide for standalone flags and details:
+- **[`fancontrol/`](fancontrol/README.md)** — safe systemd/D-Bus daemon (`thinkpad-fand`), CLI (`thinkpad-fanctl`), PolicyKit rules, unit tests, and Plasma 6 tray widget (`org.thinkpad.plasma.fan`). Defaults to firmware EC `auto` (zero writes until switched).
 
 ## Quick Commands
 

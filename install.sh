@@ -3,13 +3,11 @@
 # Hololive VTuber Themes — Cross-Distro Dotfiles Installer
 # =============================================================================
 # Usage:
-#   ./install.sh                  # Standard install (packages + font + symlinks + gdrive + libreoffice + shell)
-#   ./install.sh --with-kde       # Also apply KDE Plasma preferences, plasmoids, wallpapers & InputActions
-#   ./install.sh --no-inputactions # Skip building InputActions KWin plugin when using --with-kde
-#   ./install.sh --with-inputactions # Backwards-compatible alias for --with-kde
-#   ./install.sh --with-fancontrol # Also install shared ThinkPad fan control & temp monitor (alias: --with-t480)
-#   ./install.sh --with-x270      # Also install shared fan control + ThinkPad X270 extras
-#   ./install.sh --links-only     # Only symlink configs (skip packages, font, gdrive, libreoffice, chsh)
+#   ./install.sh                  # Full setup (packages + font + symlinks + theme + gdrive + libreoffice + shell + KDE + InputActions + fancontrol)
+#   ./install.sh --no-kde         # Skip KDE Plasma preferences, plasmoids, wallpapers & InputActions
+#   ./install.sh --no-inputactions # Skip building InputActions KWin plugin
+#   ./install.sh --no-fancontrol  # Skip ThinkPad fan control daemon, CLI & tray widget
+#   ./install.sh --links-only     # Only symlink configs (skip packages, font, gdrive, libreoffice, chsh, KDE & fancontrol)
 #   ./install.sh --no-packages    # Skip package manager installs
 #   ./install.sh --no-font        # Skip Nerd Font download
 #   ./install.sh --no-gdrive      # Skip Google Drive rclone setup
@@ -20,13 +18,13 @@
 #   ./install.sh --dry-run        # Preview actions without making changes
 #
 # One-liner:
-#   git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/install.sh
+#   git clone https://github.com/leonium86/thinkpad.git ~/thinkpad && ~/thinkpad/install.sh
 # =============================================================================
 
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/leonium86/dotfiles.git}"
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+REPO_URL="${REPO_URL:-https://github.com/leonium86/thinkpad.git}"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/thinkpad}"
 
 DO_PACKAGES=true
 DO_FONT=true
@@ -36,10 +34,9 @@ DO_LIBREOFFICE=true
 DO_SHELL=true
 DO_THEME=true
 THEME_CHOICE=""
-DO_KDE=false
-DO_INPUTACTIONS=false
-DO_FANCONTROL=false
-DO_X270=false
+DO_KDE=true
+DO_INPUTACTIONS=true
+DO_FANCONTROL=true
 DRY_RUN=false
 
 while [ "$#" -gt 0 ]; do
@@ -51,6 +48,9 @@ while [ "$#" -gt 0 ]; do
             DO_GDRIVE=false
             DO_LIBREOFFICE=false
             DO_SHELL=false
+            DO_KDE=false
+            DO_INPUTACTIONS=false
+            DO_FANCONTROL=false
             ;;
         --no-packages)     DO_PACKAGES=false ;;
         --no-font)         DO_FONT=false ;;
@@ -69,12 +69,13 @@ while [ "$#" -gt 0 ]; do
         --theme=*)         THEME_CHOICE="${arg#*=}" ;;
         --with-kde)          DO_KDE=true; DO_INPUTACTIONS=true ;;
         --with-inputactions) DO_KDE=true; DO_INPUTACTIONS=true ;;
+        --no-kde)            DO_KDE=false; DO_INPUTACTIONS=false ;;
         --no-inputactions)   DO_INPUTACTIONS=false ;;
         --with-fancontrol|--with-t480) DO_FANCONTROL=true ;;
-        --with-x270)       DO_X270=true ;;
+        --no-fancontrol)               DO_FANCONTROL=false ;;
         --dry-run)         DRY_RUN=true ;;
         -h|--help)
-            sed -n '2,24p' "$0"
+            sed -n '2,23p' "$0"
             exit 0
             ;;
         *)
@@ -357,18 +358,11 @@ if $DO_KDE; then
     "$DOTFILES_DIR/kde/setup-kde.sh" "${kde_args[@]}"
 fi
 
-if $DO_FANCONTROL && ! $DO_X270; then
+if $DO_FANCONTROL; then
     fc_args=()
     $DO_PACKAGES || fc_args+=(--no-packages)
     $DRY_RUN     && fc_args+=(--dry-run)
     "$DOTFILES_DIR/thinkpad/fancontrol/setup-fancontrol.sh" "${fc_args[@]}"
-fi
-
-if $DO_X270; then
-    x270_args=()
-    $DO_PACKAGES || x270_args+=(--no-packages)
-    $DRY_RUN     && x270_args+=(--dry-run)
-    "$DOTFILES_DIR/thinkpad/x270/setup-x270.sh" "${x270_args[@]}"
 fi
 
 log "Done! Restart Kitty (or run 'exec fish') to see your setup."

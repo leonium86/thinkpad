@@ -26,7 +26,7 @@ sudo systemctl restart thinkpad-fancontrol.service
 
 - **Default mode is `auto`** (standard firmware EC control) — zero writes to `/proc/acpi/ibm/fan` until you select a curve or manual level.
 - **No `PowerProfiles` / `tuned-ppd` coupling** and no sleep-mode, CPU governor, RAPL, undervolt, BD-PROCHOT, or battery-threshold changes.
-- **Stock KDE Power & Battery widget untouched**; pairs with `org.kde.olib.thermalmonitor` (installed via `--with-kde`).
+- **Stock KDE Power & Battery widget untouched**; pairs with `org.kde.olib.thermalmonitor` (installed by default via `./install.sh`).
 - **Suspend safety guard (`PrepareForSleep`):** if a custom curve or manual level is active, restores EC `auto` right before suspend. In standard `auto` mode, it does nothing.
 
 ## Sensors & Safety Defaults
@@ -44,10 +44,10 @@ Defaults in `/etc/thinkpad-fancontrol/config.json`:
 
 ```bash
 # Read-only check without installing
-PYTHONPATH=~/dotfiles/thinkpad/fancontrol python3 -m thinkpad_fancontrol.cli status
+PYTHONPATH=~/thinkpad/fancontrol python3 -m thinkpad_fancontrol.cli status
 
 # Unit tests
-python3 -m unittest discover -s ~/dotfiles/thinkpad/fancontrol/tests -v
+python3 -m unittest discover -s ~/thinkpad/fancontrol/tests -v
 
 # Installed CLI
 thinkpad-fanctl status
