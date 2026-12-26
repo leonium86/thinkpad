@@ -623,7 +623,7 @@ EOF
     if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
         rm -f "$HOME/.cache/plasma_theme_${DESKTOP_THEME_ID}"*.kcache
         local cur_desktoptheme=""
-        cur_desktoptheme="$(plasma-apply-desktoptheme --list-themes 2>/dev/null | sed -n 's/^ \* \([^ ]*\).*/\1/p' | head -n 1 || true)"
+        cur_desktoptheme="$(plasma-apply-desktoptheme --list-themes 2>/dev/null | sed -n 's/^ \* \([^ ]*\) (current theme.*$/\1/p' | head -n 1 || true)"
         if [ "$cur_desktoptheme" = "$DESKTOP_THEME_ID" ]; then
             plasma-apply-desktoptheme default >/dev/null 2>&1 || true
         fi

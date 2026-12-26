@@ -48,6 +48,7 @@ while [ "$#" -gt 0 ]; do
             DO_GDRIVE=false
             DO_LIBREOFFICE=false
             DO_SHELL=false
+            DO_THEME=false
             DO_KDE=false
             DO_INPUTACTIONS=false
             DO_FANCONTROL=false
@@ -287,10 +288,23 @@ apply_theme() {
 
     local theme_args=()
     $DRY_RUN && theme_args+=(--dry-run)
+    # When KDE setup runs right after, let setup-kde.sh apply colors, panel
+    # overlay, launcher gradients, and wallpapers once (after installing
+    # wallpapers and AndromedaLauncher) instead of doing it twice / prompting
+    # for sudo twice.
+    if $DO_KDE; then
+        theme_args+=(--no-kde-colors --no-wallpaper)
+    fi
     if [ -n "$THEME_CHOICE" ]; then
         theme_args+=("$THEME_CHOICE")
     elif $DRY_RUN || [ ! -t 0 ]; then
-        theme_args+=(fauna)
+        local saved_theme="fauna"
+        if [ -f "$HOME/.config/dotfiles-theme/current" ]; then
+            local candidate
+            candidate="$(tr -d '[:space:]' < "$HOME/.config/dotfiles-theme/current")"
+            [ -n "$candidate" ] && saved_theme="$candidate"
+        fi
+        theme_args+=("$saved_theme")
     fi
 
     "$theme_script" "${theme_args[@]}"

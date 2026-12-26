@@ -4,6 +4,44 @@
 
 ---
 
+## 2026-12-27 (c) — Full Bug Audit, Dry-Run Sweep & Fix 4 Real Bugs
+
+**Base commit:** `d2769cb` (`main`)  
+**Goal:** Run full syntax/unit/validation/dry-run checks across the renamed `~/thinkpad` repo, re-verify every historical issue from earlier reports live, and fix any bugs found.
+
+### Bugs Found & Fixed
+1. **[`themes/apply-theme.sh`](themes/apply-theme.sh) — Broken `plasma-apply-desktoptheme --list-themes` detection:**
+   - **Root cause:** `plasma-apply-desktoptheme --list-themes` prefixes *every* theme with ` * ` and marks the active one with `(current theme for this Plasma session)` at the end. `sed -n 's/^ \* \([^ ]*\).*/\1/p' | head -n 1` always returned `default` instead of `hololive-active`, silently skipping the `default` → `hololive-active` bounce on in-place updates.
+   - **Fix:** Match `^ \* \([^ ]*\) (current theme.*$` so it returns the actual active desktop theme (`hololive-active`).
+2. **[`install.sh`](install.sh) — `--links-only` still ran `apply_theme()`:**
+   - **Root cause:** `--links-only` disabled packages/font/gdrive/libreoffice/shell/KDE/fancontrol, but left `DO_THEME=true`, so it still rewrote `~/.config/dotfiles-theme/`, KDE colors, and wallpapers.
+   - **Fix:** Set `DO_THEME=false` inside `--links-only`.
+3. **[`install.sh`](install.sh) — Non-interactive / `--dry-run` reset active theme to `fauna`:**
+   - **Root cause:** `apply_theme()` hardcoded `fauna` whenever `$DRY_RUN` was true or stdin wasn't a TTY, even when `~/.config/dotfiles-theme/current` was already set (e.g., `kronii`).
+   - **Fix:** Read `~/.config/dotfiles-theme/current` first and only fall back to `fauna` when unset.
+4. **[`install.sh`](install.sh) — Duplicate KDE theming & double `sudo` prompt:**
+   - **Root cause:** `install.sh` ran full `apply_theme()` (setting KDE colors, panel overlay, `AndromedaLauncher`, and desktop/lock/login wallpaper) *before* `kde/setup-kde.sh`, which immediately overwrote `kdeglobals` back to Breeze Dark, restarted `plasmashell`, set wallpapers again, and re-ran `apply-theme.sh --no-wallpaper`.
+   - **Fix:** Pass `--no-kde-colors --no-wallpaper` to `apply_theme()` when `DO_KDE=true` so `apply_theme()` generates terminal/dev configs and `current` once, and `setup-kde.sh` handles all KDE state cleanly once (after installing wallpapers and `AndromedaLauncher`).
+
+### Reflection on Earlier Report Issues (Verified Live)
+- **Kitty `Ctrl+Alt+T`:** `org.kde.KGlobalAccel.action 201326676` → `['kitty.desktop', '_launch', 'kitty', 'kitty']`. ✅
+- **Duplicate Kickoff:** Live panel has 9 widgets (`4:pager`, `5:icontasks`, `6:marginsseparator`, `7:systemtray`, `23:digitalclock`, `24:showdesktop`, `28:thermalmonitor`, `29:netspeedWidget`, `30:AndromedaLauncher`), zero Kickoff. ✅
+- **InputActions:** `inputactions config issues` returned empty (clean). ✅
+- **Fish & Fastfetch sync:** Zero `theme=default` fallbacks in `fish_config theme dump`; `fastfetch --pipe false` emits 10 truecolor `#f5d042` sequences matching live `kronii`. ✅
+- **KDE colors, panel overlay, outline & launcher:** `ColorScheme=Hololive-kronii`, `AccentColor` cleared (empty), `frameContrast=0.38`, `breezerc` `OutlineEnabled=true`/`RoundedCorners=true`, desktop theme `hololive-active`, `AndromedaLauncher` `glow=true g1=#f5d042 g2=#5498ff ind=#f5d042`. ✅
+- **`plasmashell` journal:** Zero warnings/errors in the last 2 hours. ✅
+- **Fan control:** `thinkpad-fanctl status` shows daemon running, `fan_control=1`, mode `auto`, temps reading cleanly; 9/9 unit tests pass. ✅
+- **Non-bug note for user:** Live `~/.config/plasmashellrc` differs from repo baseline (`panelOpacity=1, panelVisibility=0, thickness=30` live vs `panelOpacity=2, panelVisibility=1, thickness=34` in repo). Left untouched — run `./kde/setup-kde.sh --save` if you want to snapshot the live always-visible 30 px panel.
+
+### Verification
+- `bash -n` (all 10 scripts + executable bit), `fish -n` (`config.fish` & `theme.fish`), `py_compile`, 9/9 `unittest` OK.
+- All JSON/JSONC/XML/XCU/YAML/TOML configs and relative markdown links validated; all 4 plasmoids pass `kpackagetool6 --show`.
+- All 8 palettes validated (`#RRGGBB`, required keys, WCAG `P/BG` 5.65–13.00:1, `S/BG` 6.27–13.86:1, `P/SF` 5.25–11.77:1, `FG/BG` 15.81–16.65:1, min hue gap `22.4°`).
+- Verified `plasma-apply-desktoptheme --list-themes` regex now returns `hololive-active`.
+- Dry-runs passed for `install.sh` (full, `--links-only`, `--no-*`, alias flags), `themes/apply-theme.sh`, `gdrive/setup-gdrive.sh`, `libreoffice/setup-libreoffice.sh`, `kde/setup-kde.sh`, and `thinkpad/fancontrol/setup-fancontrol.sh`.
+
+---
+
 ## 2026-12-27 (b) — Remove X270 Extras, Default Full Setup & Rename Repo to `thinkpad`
 
 **Base commit:** `aef0c7c` (`main`)  
