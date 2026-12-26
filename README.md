@@ -64,11 +64,13 @@ git clone https://github.com/leonium86/dotfiles.git ~/dotfiles && ~/dotfiles/ins
 
 ```text
 dotfiles/
+├── AGENTS.md                  # Repo workflow rules & KDE Plasma 6 guardrails
+├── report.md                  # Dated engineering diary & compiled module notes
 ├── install.sh                 # Main cross-distro installer
 ├── kitty/kitty.conf           # Kitty terminal config (font, transparency, cursor trail, tabs)
-├── fish/config.fish           # Fish shell config (Pine & Teal colors, fzf, aliases, hooks)
+├── fish/config.fish           # Fish shell config (Hololive theme defaults, live `theme` wrapper, fzf, aliases, hooks)
 ├── starship/starship.toml     # Starship prompt config
-├── fastfetch/config.jsonc     # Fastfetch compact greeting & battery module
+├── fastfetch/config.jsonc     # Fastfetch compact greeting & battery module (truecolor-synced via active theme)
 ├── bat/config                 # bat pager theme (`ansi`) & italic text
 ├── btop/                      # btop config (themed via `hololive-active.theme`)
 ├── git/gitconfig              # Portable Git defaults (`~/.gitconfig.local` for identity)
@@ -105,13 +107,13 @@ All configs include inline `# Toggle:` comments for quick adjustments.
 | **tmux** | `tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | `Prefix+\|`/`-` splits, `Alt+Arrows`, `wl-copy`, Fish shell |
 | **Yazi** | `yazi/yazi.toml` | `~/.config/yazi/yazi.toml` | Terminal file manager (`y` wrapper in Fish cds on exit) |
 
-**Core packages installed by `install.sh`:** `kitty`, `fish`, `git`, `curl`, `unzip`, `fontconfig`, `bat`, `btop`, `fastfetch`, `fzf`, `eza`, `zoxide`, `starship`, `rclone`, `fuse3`, `tmux`, `ripgrep`, `fd`, `jq`, `git-delta` (plus `lazygit` & `yazi` when available in your distro repos), plus **JetBrainsMono Nerd Font** in `~/.local/share/fonts/JetBrainsMonoNerdFont/`.
+**Core packages installed by `install.sh`:** `kitty`, `fish`, `git`, `curl`, `unzip`, `fontconfig`, `bat`, `btop`, `fastfetch`, `fzf`, `eza`, `zoxide`, `starship`, `rclone`, `fuse3`, `tmux`, `ripgrep`, `fd`, `jq`, `git-delta` (plus `lazygit` & `yazi` when available in your distro repos; `yazi`/`ya`, `starship`, and `zoxide` fall back to official releases in `~/.local/bin/`), plus **JetBrainsMono Nerd Font** in `~/.local/share/fonts/JetBrainsMonoNerdFont/`.
 
 ---
 
 ## Module Guides
 
-- **[Hololive VTuber Themes (`themes/`)](themes/README.md)** — interactive color palette switcher covering Kitty, Fish, Starship, btop, tmux, git-delta, Yazi, Lazygit, and KDE desktop/lock/login screen wallpapers. *(Prompts during `./install.sh`; switch anytime with `theme`.)*
+- **[Hololive VTuber Themes (`themes/`)](themes/README.md)** — interactive dark-mode color palette switcher covering Kitty, Fish, Starship, Fastfetch, btop, tmux, git-delta, Yazi, Lazygit, KDE Plasma 6 color scheme/panel overlay/GTK/Breeze outlines, `AndromedaLauncher` gradients, and desktop/lock/login screen wallpapers. *(Prompts during `./install.sh`; switch anytime with `theme`.)*
 - **[Google Drive (`gdrive/`)](gdrive/README.md)** — `rclone` mount (`~/GoogleDrive`), OAuth login, Nautilus/Dolphin bookmarks, and LibreOffice Drive notes. *(On by default; skip with `--no-gdrive`.)*
 - **[LibreOffice (`libreoffice/`)](libreoffice/README.md)** — custom `Microsoft 365 Dark` theme, Tabbed Ribbon, `.docx`/`.xlsx`/`.pptx` defaults, `Calibri` (`Carlito`), `Excel A1` syntax, and Drive lock/temp fixes. *(On by default; skip with `--no-libreoffice`.)*
 - **[KDE Plasma 6 (`kde/`)](kde/README.md)** — Fedora Dark look & feel, KWin tiling, shortcuts, custom plasmoids, wallpapers, and `--save` snapshotting. *(Opt-in via `--with-kde`.)*

@@ -4,6 +4,32 @@
 
 ---
 
+## 2026-12-27 — Reconcile Living Doc Drift & Configure Local Git Identity
+
+**Base commit:** `1e1291a` (`main`)  
+**Goal:** Align non-dated documentation with the current repo state (leaving historical dated report entries untouched) and configure `~/.gitconfig.local` for `leonium86`.
+
+### What Changed
+- **`~/.gitconfig.local` (machine-local, outside git):** Created with `user.name = leonium86` and `user.email = leonium86@users.noreply.github.com` (included by `git/gitconfig`).
+- **[`README.md`](README.md):**
+  - Added `AGENTS.md` and `report.md` to the Repository Layout tree.
+  - Updated `fish/config.fish` description from legacy `"Pine & Teal colors"` to Hololive theme defaults & live `theme` wrapper.
+  - Updated `fastfetch/config.jsonc` note, `install.sh` official-release fallback note (`yazi`/`ya`, `starship`, `zoxide`), and the `themes/` Module Guide summary (Fastfetch, KDE color scheme/panel overlay/GTK/Breeze outlines, `AndromedaLauncher` gradients).
+- **[`kde/README.md`](kde/README.md):**
+  - Fixed `xsettingsd` → `xsettingsd.conf`.
+  - Documented that install invokes `themes/apply-theme.sh <active_theme> --no-wallpaper` and `--save` skips `kdeglobals` when the live `ColorScheme` starts with `Hololive-`.
+- **[`report.md`](report.md) (`Compiled Module Notes` only):**
+  - Updated the non-dated `themes/` and `kde/` summaries to match current generated targets (`fastfetch.jsonc`, `Hololive-<id>.colors`, `hololive-active/` overlay, `--no-kde-colors`, `frameContrast=0.38`, `AndromedaLauncher` gradient sync), palette auto-discovery (`THEME_ORDER` optional for menu position), and `setup-kde.sh` `kdeglobals`/theme-sync behavior.
+  - Left all prior dated entries (`2026-12-25` through `2026-12-25 (f)`) and the `Earlier Repository History` table unchanged.
+- **Confirmed by user:** `rclone` / Google Drive left as-is (all good).
+
+### Verification
+- Verified `git config user.name` (`leonium86`) and `git config user.email` (`leonium86@users.noreply.github.com`) resolve from `~/.gitconfig.local`.
+- Cross-checked all edited doc statements against `install.sh`, `themes/apply-theme.sh`, `kde/setup-kde.sh`, and `kde/config/`.
+- Note: Left pre-existing uncommitted `# opencode` PATH addition in `fish/config.fish` unstaged and untouched.
+
+---
+
 ## 2026-12-25 (f) — Persist Workflow & KDE Guardrails in `AGENTS.md`
 
 **Base commit:** `852b2f3` (`main`)  
@@ -236,15 +262,16 @@
 > No standalone `report*` or `notes*` files exist in any subfolder or git history (only module `README.md` files). All key operational notes, defaults, and gotchas from those READMEs are compiled below.
 
 ### `themes/` — Hololive VTuber Theme Switcher ([`themes/README.md`](themes/README.md))
-- 8 themes (`fauna` default, `suisei`, `gura`, `calli`, `ina`, `miko`, `pekora`, `kronii`).
-- Generated theme files live under `~/.config/dotfiles-theme/`, `~/.config/btop/themes/hololive-active.theme`, and `~/.config/yazi/theme.toml` so switching themes (`theme <id>`) never dirties `git status`.
-- On KDE Plasma 6, also updates desktop wallpaper (`plasma-apply-wallpaperimage`), lock screen (`kscreenlockerrc` `Image` & `PreviewImage`), and Plasma Login screen (`/etc/plasmalogin.conf` + `/var/lib/plasmalogin/wallpapers/`, using `sudo` when available). Skip with `--no-wallpaper`.
-- Adding a new palette: copy a file in `themes/palettes/`, edit hex values/metadata, and add its ID to `THEME_ORDER` in `themes/apply-theme.sh`.
+- 8 dark-mode themes (`fauna` default, `suisei`, `gura`, `calli`, `ina`, `miko`, `pekora`, `kronii`).
+- Generated theme files live under `~/.config/dotfiles-theme/` (including `fastfetch.jsonc`), `~/.config/btop/themes/hololive-active.theme`, `~/.config/yazi/theme.toml`, `~/.local/share/color-schemes/Hololive-<id>.colors`, and `~/.local/share/plasma/desktoptheme/hololive-active/` so switching themes (`theme <id>`) never dirties `git status`.
+- On KDE Plasma 6, applies `hololive-active` (panel text & symbolic icons) and `Hololive-<id>` (clearing stale `AccentColor`, `frameContrast=0.38`, `breezerc` outlines, `KWin.reconfigure`), pushes custom gradients to live `AndromedaLauncher` widgets (skip colors/outlines/launcher sync with `--no-kde-colors`), and updates desktop wallpaper (`plasma-apply-wallpaperimage`), lock screen (`kscreenlockerrc` `Image` & `PreviewImage`), and Plasma Login screen (`/etc/plasmalogin.conf` + `/var/lib/plasmalogin/wallpapers/`, using `sudo` when available). Skip wallpapers with `--no-wallpaper`.
+- Adding a new palette: copy a file in `themes/palettes/`, edit dark-mode `#RRGGBB` hex values/metadata (`validate_palette()` checks required keys), and optionally add `<id>-desktop.webp`/`<id>-lock.webp`. New `*.env` files are auto-discovered by `--list` and the interactive picker (`THEME_ORDER` in `themes/apply-theme.sh` is optional for menu position).
 
 ### `kde/` — KDE Plasma 6 & InputActions ([`kde/README.md`](kde/README.md))
 - **`kwinrc` and `kglobalshortcutsrc` are safe-merged** so monitor `[Tiling]` UUIDs and `switch-to-activity-<uuid>` entries stay intact.
 - **Touchpad prefs** (`NaturalScroll`, `TapToClick`, `PointerAcceleration=1.000`) are applied **in-place** inside existing TouchPad sections so device hardware IDs remain portable.
-- **`./kde/setup-kde.sh --save`** skips `org.thinkpad.plasma.*` widgets (managed solely by `thinkpad/fancontrol/`) and only snapshots `.desktop` files already tracked in `kde/applications/`.
+- **`./kde/setup-kde.sh --save`** skips `org.thinkpad.plasma.*` widgets (managed solely by `thinkpad/fancontrol/`), skips `kdeglobals` when the live `ColorScheme` starts with `Hololive-` (keeping the Breeze Dark baseline clean), and only snapshots `.desktop` files already tracked in `kde/applications/`.
+- **Install theme sync:** `setup-kde.sh` invokes `themes/apply-theme.sh <active_theme> --no-wallpaper` at the end of install so KDE colors, panel overlay, outlines, and `AndromedaLauncher` gradients match the active theme immediately.
 - **InputActions (`kwin_gestures`):** Built from official [InputActions installer](https://github.com/InputActions/installer) (`--ctl --kwin --overlay --latest-stable`) to avoid lagging Copr builds on Plasma 6.8+. Temporary installer files are removed afterwards.
   - Emergency suspend: hold `Backspace + Space + Enter` for 2 seconds.
   - Validate anytime with `inputactions config issues`.

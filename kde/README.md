@@ -19,8 +19,8 @@ Optional **KDE Plasma 6** desktop preferences, GTK dark theme settings, custom p
 
 | Path | Purpose |
 | :--- | :--- |
-| `setup-kde.sh` | Installs assets/configs, safely merges `kwinrc` and `kglobalshortcutsrc` without clobbering machine-specific UUIDs, applies shortcuts live via D-Bus inside KDE, or snapshots live settings with `--save` |
-| `config/` | `kdeglobals`, `kwinrc`, `dolphinrc`, `plasmashellrc`, `kglobalshortcutsrc`, `kcminputrc`, `kscreenlockerrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `powermanagementprofilesrc`, GTK 3/4, `xsettingsd`, and `gtk-dconf.ini` |
+| `setup-kde.sh` | Installs assets/configs, safely merges `kwinrc` and `kglobalshortcutsrc` without clobbering machine-specific UUIDs, applies shortcuts live via D-Bus inside KDE, invokes `themes/apply-theme.sh --no-wallpaper` for active theme colors/launcher sync, or snapshots live settings with `--save` |
+| `config/` | `kdeglobals`, `kwinrc`, `dolphinrc`, `plasmashellrc`, `kglobalshortcutsrc`, `kcminputrc`, `kscreenlockerrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `powermanagementprofilesrc`, GTK 3/4, `xsettingsd.conf`, and `gtk-dconf.ini` |
 | `plasmoids/` | `AndromedaLauncher`, `org.kde.netspeedWidget`, and `org.kde.olib.thermalmonitor` |
 | `kwin-scripts/` | `win11-window-shortcuts` (smart `Meta+Up`/`Down`/`Shift+Down` snapping and `Meta+Ctrl+D`/`F4` virtual desktops) |
 | `inputactions/` | Portable Windows 11-style touchpad gestures (`config.yaml` + state-aware `win11-vertical-swipe` helper installed to `~/.config/inputactions/` and `~/.local/bin/`) |
@@ -89,4 +89,6 @@ Then enable **InputActions** under **System Settings → Desktop Effects** (or r
 
 - `kwinrc` and `kglobalshortcutsrc` are **merged** on existing machines so monitor `[Tiling]` UUIDs and `switch-to-activity-<uuid>` entries stay intact.
 - `./kde/setup-kde.sh --save` automatically skips `org.thinkpad.plasma.*` widgets so the ThinkPad fan widget stays managed solely by [`thinkpad/fancontrol/`](../thinkpad/fancontrol/README.md).
+- `./kde/setup-kde.sh --save` skips snapshotting `kdeglobals` when the live `ColorScheme` starts with `Hololive-` (keeping the Breeze Dark baseline clean).
 - `./kde/setup-kde.sh --save` only snapshots `.desktop` files already tracked in `kde/applications/`.
+- On install, `./kde/setup-kde.sh` runs `themes/apply-theme.sh <active_theme> --no-wallpaper` so KDE color scheme, panel overlay, Breeze outlines, and `AndromedaLauncher` gradients match the active theme immediately.
