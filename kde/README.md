@@ -31,7 +31,7 @@
 
 - **Appearance:** Breeze Dark Look & Feel, `AnimationDurationFactor=0`, Kitty as default terminal (`TerminalApplication=kitty`), matching dark GTK/`dconf` settings.
 - **Window behavior:** `FocusFollowsMouse` (800 ms delay), `FocusStealingPreventionLevel=2`, Dim Inactive effect (strength 50), and custom 3-column tiling layout.
-- **Panel & input:** Translucent auto-hide floating bottom panel (thickness 34) with launcher/network/thermal widgets; Dolphin menubar hidden; `Ctrl+Alt+T` opens Kitty; touchpad natural scroll, tap-to-click, & acceleration (`1.000`) applied **in-place** so device-specific hardware IDs remain portable.
+- **Panel & input:** Opaque always-visible floating bottom panel (thickness 30) with launcher/network/thermal widgets; Dolphin menubar hidden; `Ctrl+Alt+T` opens Kitty; touchpad natural scroll, tap-to-click, & acceleration (`1.000`) applied **in-place** so device-specific hardware IDs remain portable.
 
 ## Windows 11 Shortcut Parity
 

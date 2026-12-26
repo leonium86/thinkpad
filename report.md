@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-27 (d) — Sync Repo `plasmashellrc` to Match Live Panel
+
+**Base commit:** `61ed187` (`main`)  
+**Goal:** Match [`kde/config/plasmashellrc`](kde/config/plasmashellrc) to the live floating bottom panel settings on this machine.
+
+### What Changed
+- **[`kde/config/plasmashellrc`](kde/config/plasmashellrc):** Updated `panelOpacity=1` (opaque), `panelVisibility=0` (always visible), and `thickness=30` (was `2`, `1`, `34`).
+- **[`kde/README.md`](kde/README.md)** and **[`report.md`](report.md) (`Compiled Module Notes`):** Updated panel summary to match (opaque always-visible floating bottom panel, thickness 30).
+
+### Verification
+- `diff -u kde/config/plasmashellrc ~/.config/plasmashellrc` is empty.
+- `./kde/setup-kde.sh --dry-run` reports `Up to date: /home/leo/.config/plasmashellrc`.
+
+---
+
 ## 2026-12-27 (c) — Full Bug Audit, Dry-Run Sweep & Fix 4 Real Bugs
 
 **Base commit:** `d2769cb` (`main`)  
@@ -340,7 +355,7 @@
   - Emergency suspend: hold `Backspace + Space + Enter` for 2 seconds.
   - Validate anytime with `inputactions config issues`.
 - **Win11 shortcuts:** `Meta+Up`/`Down`/`Shift+Down` (`win11-window-shortcuts` KWin script), `Meta+Tab` Overview, `Meta+M` MinimizeAll, `Meta+Z` Tiles Editor, `Meta+Ctrl+D`/`F4` virtual desktops, `Meta+R` KRunner, `Meta+Shift+S` Spectacle snip (`Meta+Shift+R` region recording), `Ctrl+Alt+T` Kitty, `Ctrl+Shift+Esc` `btop++`.
-- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, Dim Inactive (50), auto-hide floating bottom panel (thickness 34), Dolphin menubar hidden.
+- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, Dim Inactive (50), opaque always-visible floating bottom panel (thickness 30), Dolphin menubar hidden.
 
 ### `gdrive/` — Credential-Free Google Drive Mount ([`gdrive/README.md`](gdrive/README.md))
 - Mounts `gdrive:` → `~/GoogleDrive` via `--vfs-cache-mode full` (5G max cache, 24h max age, 15s poll).
