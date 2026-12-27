@@ -23,6 +23,7 @@ public:
     bool isActive() const override;
     int requestedEffectChainPosition() const override;
 
+    void prePaintScreen(ScreenPrePaintData &data) override;
     bool paintWindow(const RenderTarget &renderTarget,
                      const RenderViewport &viewport,
                      EffectWindow *w,

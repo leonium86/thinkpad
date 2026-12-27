@@ -59,10 +59,10 @@ static constexpr const char *kFragGLSL330 =
     "    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);\n"
     "    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);\n"
     "    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);\n"
-    "    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
+    "    float borderAlpha = smoothstep(-0.75, 0.25, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
     "    float outerDist = max(d - uBorderWidth * 0.5, 0.0);\n"
     "    float glowAlpha = 0.0;\n"
-    "    if (d >= -0.5 && uGlowRadius > 0.5) {\n"
+    "    if (d >= 0.0 && uGlowRadius > 0.5) {\n"
     "        float normDist = outerDist / uGlowRadius;\n"
     "        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));\n"
     "    }\n"
@@ -109,10 +109,10 @@ static constexpr const char *kFragGLES =
     "    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);\n"
     "    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);\n"
     "    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);\n"
-    "    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
+    "    float borderAlpha = smoothstep(-0.75, 0.25, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
     "    float outerDist = max(d - uBorderWidth * 0.5, 0.0);\n"
     "    float glowAlpha = 0.0;\n"
-    "    if (d >= -0.5 && uGlowRadius > 0.5) {\n"
+    "    if (d >= 0.0 && uGlowRadius > 0.5) {\n"
     "        float normDist = outerDist / uGlowRadius;\n"
     "        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));\n"
     "    }\n"
@@ -212,6 +212,24 @@ int ActiveGlowEffect::requestedEffectChainPosition() const
     return 80;
 }
 
+void ActiveGlowEffect::prePaintScreen(ScreenPrePaintData &data)
+{
+    if (data.paint != Region::infinite() && !data.paint.isEmpty()) {
+        EffectWindow *w = effects->activeWindow();
+        if (shouldGlow(w)) {
+            const double pad = m_glowRadius + m_borderWidth + 4.0;
+            const RectF frame = w->frameGeometry();
+            const Rect outer = frame.adjusted(-pad, -pad, pad, pad).toAlignedRect();
+            const Rect inner = frame.adjusted(pad, pad, -pad, -pad).toRect();
+            const Region ring = inner.isValid() ? (Region(outer) - Region(inner)) : Region(outer);
+            if (data.paint.intersects(ring)) {
+                data.paint |= ring;
+            }
+        }
+    }
+    effects->prePaintScreen(data);
+}
+
 bool ActiveGlowEffect::shouldGlow(const EffectWindow *w) const
 {
     if (!w || w != effects->activeWindow()) {
@@ -285,7 +303,9 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
     }
 
     const float scale = static_cast<float>(viewport.scale());
-    const RectF g = viewport.mapToRenderTarget(w->frameGeometry());
+    // viewport.projectionMatrix() expects top-down device coordinates (ortho of scaledRenderRect),
+    // NOT mapToRenderTarget() which also translates and Y-flips for OpenGL FBO targets.
+    const RectF g = viewport.mapToDeviceCoordinates(w->frameGeometry());
     const float borderWidth = m_borderWidth * scale;
     const float glowRadius = m_glowRadius * scale;
     const float cornerRadius = m_cornerRadius * scale;
@@ -298,8 +318,12 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
     if (!m_loggedPaint) {
         m_loggedPaint = true;
         qInfo() << "kwin_active_glow: first paintWindow logical=" << w->frameGeometry()
-                << "renderTarget=" << g << "scale=" << scale
-                << "infinite=" << (deviceRegion == Region::infinite());
+                << "device=" << g << "scale=" << scale
+                << "renderRect=" << viewport.renderRect()
+                << "scaledRenderRect=" << viewport.scaledRenderRect()
+                << "deviceSize=" << viewport.deviceSize()
+                << "infinite=" << (deviceRegion == Region::infinite())
+                << "deviceRegionBounds=" << deviceRegion.boundingRect();
     }
 
     EglContext *ctx = EglContext::currentContext();
@@ -355,7 +379,7 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
     vbo->bindArrays();
     if (deviceRegion == Region::infinite()) {
         vbo->render(GL_TRIANGLES);
-    } else {
+    } else if (!deviceRegion.isEmpty()) {
         const GLboolean scissorWasEnabled = glIsEnabled(GL_SCISSOR_TEST);
         GLint prevScissor[4] = {0, 0, 0, 0};
         if (scissorWasEnabled) {

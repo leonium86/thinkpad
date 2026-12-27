@@ -4,6 +4,32 @@
 
 ---
 
+## 2026-12-27 (h) — Fix `kwin_active_glow` Double Y-Flip & Ring Damage Flickering
+
+**Base commit:** `e8e389e` (`main`)  
+**Issues reported:** After logging in with the updated plugin, the active-window border was shifted ~27 px downward (top edge cutting across `leo@feds` inside Kitty, bottom edge clipped behind the panel while left/right edges matched) and flickering.
+
+### Root Causes
+1. **Double Y-flip (27.6 px downward shift):** `paintWindow()` fed `viewport.mapToRenderTarget(w->frameGeometry())` into `viewport.projectionMatrix()`. On KWin 6, `RenderViewport::projectionMatrix()` already applies the render target transform + `ortho(scaledRenderRect)` and expects top-down **device** coordinates (`mapToDeviceCoordinates()`), whereas `mapToRenderTarget()` also subtracts `scaledRenderRect.topLeft()` and Y-flips for OpenGL render targets. Verified directly from `journalctl` on `eDP-1` (`1366x768`, `Scale: 0.9`):
+   - First paint logged `logical=(403.333, 225.556, 711.111, 400)` → `renderTarget=(363, 205, 640, 360)` where `768 - (203 + 360) = 205`.
+   - For Kitty (`frame=[8, 8, 746.67, 806.67]` → scaled `[7.2, 7.2, 672, 726]`), the flip shifted `y` from `7.2` to `34.8` (`+27.6 px`), matching the screenshot exactly (`y=6` window top vs `y=33` border top, width `672 px` exact).
+2. **Flickering / erased glow strips:** `ActiveGlowEffect` drew outside `w->frameGeometry()` without overriding `prePaintScreen()`, so partial repaints touching the outer glow band or border (cursor blinks, typing near edges, panel/netspeed updates, wallpaper updates) left stale/clipped glow slices or skipped `paintWindow(w)` entirely.
+
+### What Changed
+- **[`kde/kwin-effects/active-glow/activeglow.h`](kde/kwin-effects/active-glow/activeglow.h) & [`activeglow.cpp`](kde/kwin-effects/active-glow/activeglow.cpp):**
+  - Replaced `viewport.mapToRenderTarget(w->frameGeometry())` with `viewport.mapToDeviceCoordinates(w->frameGeometry())`.
+  - Added `prePaintScreen(ScreenPrePaintData &data)` to expand `data.paint` by the active window's border/glow ring (`outer - inner`) whenever a non-infinite, non-empty damage region intersects that ring (leaving interior cursor blinks untouched).
+  - Nudged the SDF border inner edge from `smoothstep(-1.0, 0.0, d)` to `smoothstep(-0.75, 0.25, d)` and restricted glow to `d >= 0.0` so the border hugs the outer edge cleanly without bleeding into terminal content.
+  - Guarded `vbo->render(deviceRegion, GL_TRIANGLES, true)` with `!deviceRegion.isEmpty()`.
+  - Extended the one-shot `qInfo()` log with `renderRect`, `scaledRenderRect`, `deviceSize`, and `deviceRegionBounds`.
+
+### Verification
+- Rebuilt `kwin_active_glow.so` cleanly with zero warnings/errors.
+- Installed to `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so` via `pkexec cmake --install`.
+- **Gotcha:** As noted in `2026-12-27 (g)`, `QPluginLoader` never calls `dlclose()` inside `kwin_wayland`, so **log out and back in** once to load the updated `.so` in memory.
+
+---
+
 ## 2026-12-27 (g) — Fix `kwin_active_glow` Drawing 0 Vertices & Fractional Scale Mismatch
 
 **Base commit:** `082c8b6` (`main`)  
