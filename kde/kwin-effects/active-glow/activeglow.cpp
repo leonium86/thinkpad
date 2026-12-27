@@ -1,6 +1,7 @@
 #include "activeglow.h"
 
 #include <core/rect.h>
+#include <core/rendertarget.h>
 #include <core/renderviewport.h>
 #include <effect/effecthandler.h>
 #include <effect/effectwindow.h>
@@ -17,6 +18,7 @@
 #include <QVector2D>
 #include <QVector4D>
 #include <array>
+#include <cmath>
 #include <epoxy/gl.h>
 
 namespace KWin
@@ -230,6 +232,22 @@ void ActiveGlowEffect::prePaintScreen(ScreenPrePaintData &data)
     effects->prePaintScreen(data);
 }
 
+bool ActiveGlowEffect::paintScreen(const RenderTarget &renderTarget,
+                                   const RenderViewport &viewport,
+                                   int mask,
+                                   const Region &deviceRegion,
+                                   LogicalOutput *screen)
+{
+    const bool prevInPaintScreen = m_inPaintScreen;
+    const Region prevRegion = m_screenDeviceRegion;
+    m_inPaintScreen = true;
+    m_screenDeviceRegion = deviceRegion;
+    const bool drawn = effects->paintScreen(renderTarget, viewport, mask, deviceRegion, screen);
+    m_screenDeviceRegion = prevRegion;
+    m_inPaintScreen = prevInPaintScreen;
+    return drawn;
+}
+
 bool ActiveGlowEffect::shouldGlow(const EffectWindow *w) const
 {
     if (!w || w != effects->activeWindow()) {
@@ -238,9 +256,13 @@ bool ActiveGlowEffect::shouldGlow(const EffectWindow *w) const
     if (!w->isNormalWindow()) {
         return false;
     }
-    if (w->isMinimized() || w->isFullScreen() || w->isDesktop() || w->isDock()
-        || w->isSpecialWindow() || w->isPopupWindow() || w->isOnScreenDisplay()
-        || w->isNotification()) {
+    if (w->isDeleted() || w->isHidden() || w->isMinimized() || w->isFullScreen()
+        || w->isDesktop() || w->isDock() || w->isSpecialWindow() || w->isPopupWindow()
+        || w->isOnScreenDisplay() || w->isNotification() || w->isSkipSwitcher()
+        || w->opacity() <= 0.01) {
+        return false;
+    }
+    if (w->windowClass().contains(QLatin1String("xwaylandvideobridge"), Qt::CaseInsensitive)) {
         return false;
     }
     if (m_maximized.contains(const_cast<EffectWindow *>(w))) {
@@ -298,7 +320,7 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
 {
     const bool drawn = effects->paintWindow(renderTarget, viewport, w, mask, deviceRegion, data);
 
-    if (!shouldGlow(w) || (mask & PAINT_WINDOW_TRANSFORMED) || !ensureShader()) {
+    if (!shouldGlow(w) || (mask & PAINT_WINDOW_TRANSFORMED) || data.opacity() <= 0.01 || !ensureShader()) {
         return drawn;
     }
 
@@ -315,15 +337,34 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
     const float x2 = static_cast<float>(g.x() + g.width()) + pad;
     const float y2 = static_cast<float>(g.y() + g.height()) + pad;
 
+    const Rect scaledRender = viewport.scaledRenderRect();
+    const int targetH = renderTarget.size().height();
+    const QPoint renderOffset = viewport.renderOffset();
+    const Region &activeClip = m_inPaintScreen ? m_screenDeviceRegion : deviceRegion;
+    const Rect outerBounds(static_cast<int>(std::floor(x1)),
+                           static_cast<int>(std::floor(y1)),
+                           static_cast<int>(std::ceil(x2)) - static_cast<int>(std::floor(x1)),
+                           static_cast<int>(std::ceil(y2)) - static_cast<int>(std::floor(y1)));
+    const bool infiniteClip = (activeClip == Region::infinite());
+    const Region clipRegion = infiniteClip ? Region(outerBounds.intersected(scaledRender))
+                                           : (activeClip & Region(outerBounds.intersected(scaledRender)));
+
     if (!m_loggedPaint) {
         m_loggedPaint = true;
-        qInfo() << "kwin_active_glow: first paintWindow logical=" << w->frameGeometry()
+        qInfo() << "kwin_active_glow: first paintWindow cls=" << w->windowClass()
+                << "logical=" << w->frameGeometry()
                 << "device=" << g << "scale=" << scale
-                << "renderRect=" << viewport.renderRect()
-                << "scaledRenderRect=" << viewport.scaledRenderRect()
-                << "deviceSize=" << viewport.deviceSize()
-                << "infinite=" << (deviceRegion == Region::infinite())
-                << "deviceRegionBounds=" << deviceRegion.boundingRect();
+                << "renderTargetSize=" << renderTarget.size()
+                << "scaledRenderRect=" << scaledRender
+                << "renderOffset=" << renderOffset
+                << "deviceRegionBounds=" << deviceRegion.boundingRect()
+                << "screenRegionBounds=" << (infiniteClip ? Rect() : m_screenDeviceRegion.boundingRect())
+                << "infinite=" << infiniteClip
+                << "clipBounds=" << clipRegion.boundingRect();
+    }
+
+    if (clipRegion.isEmpty()) {
+        return drawn;
     }
 
     EglContext *ctx = EglContext::currentContext();
@@ -377,21 +418,28 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
     vbo->reset();
     vbo->setVertices(verts);
     vbo->bindArrays();
-    if (deviceRegion == Region::infinite()) {
+    const GLboolean scissorWasEnabled = glIsEnabled(GL_SCISSOR_TEST);
+    GLint prevScissor[4] = {0, 0, 0, 0};
+    if (scissorWasEnabled) {
+        glGetIntegerv(GL_SCISSOR_BOX, prevScissor);
+    }
+    glEnable(GL_SCISSOR_TEST);
+    // Apply OpenGL bottom-up glScissor explicitly instead of GLVertexBuffer::render(region, ..., true),
+    // which does not flip top-down deviceRegion Y coordinates against renderTarget height.
+    for (const Rect &r : clipRegion.rects()) {
+        const Rect cr = r.intersected(scaledRender);
+        if (cr.isEmpty()) {
+            continue;
+        }
+        const int sx = cr.x() - scaledRender.x() + renderOffset.x();
+        const int sy = targetH - (cr.y() - scaledRender.y() + renderOffset.y() + cr.height());
+        glScissor(sx, sy, cr.width(), cr.height());
         vbo->render(GL_TRIANGLES);
-    } else if (!deviceRegion.isEmpty()) {
-        const GLboolean scissorWasEnabled = glIsEnabled(GL_SCISSOR_TEST);
-        GLint prevScissor[4] = {0, 0, 0, 0};
-        if (scissorWasEnabled) {
-            glGetIntegerv(GL_SCISSOR_BOX, prevScissor);
-        }
-        glEnable(GL_SCISSOR_TEST);
-        vbo->render(deviceRegion, GL_TRIANGLES, true);
-        if (scissorWasEnabled) {
-            glScissor(prevScissor[0], prevScissor[1], prevScissor[2], prevScissor[3]);
-        } else {
-            glDisable(GL_SCISSOR_TEST);
-        }
+    }
+    if (scissorWasEnabled) {
+        glScissor(prevScissor[0], prevScissor[1], prevScissor[2], prevScissor[3]);
+    } else {
+        glDisable(GL_SCISSOR_TEST);
     }
     vbo->unbindArrays();
 

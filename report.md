@@ -4,6 +4,38 @@
 
 ---
 
+## 2026-12-27 (i) — Fix `kwin_active_glow` Scissor Y-Flip, Clipped Outer Glow & `xwaylandvideobridge` Ghost Border
+
+**Base commit:** `a31463b` (`main`)  
+**Issues reported:** After logging in with `a31463b`, the active window border was:
+1. Missing the entire top edge on Kitty, with left/right borders cut off at `y=34` (instead of `y=7`) and glow visible only below the bottom edge (`y=733..740`).
+2. Showing a floating pink rounded rectangle border on the bare desktop (`640×360`), also missing its top edge (only two tiny corner ticks visible) with a bright bottom edge.
+
+### Root Causes (verified pixel-by-pixel from both screenshots & live KWin state)
+1. **Unflipped `glScissor` in `GLVertexBuffer::render(deviceRegion, GL_TRIANGLES, true)`:**
+   - `viewport.mapToDeviceCoordinates()` + `viewport.projectionMatrix()` fixed the border geometry itself (Kitty's bottom border landed at exact `y=733`, matching `7.2 + 726 = 733.2`).
+   - However, `vbo->render(deviceRegion, GL_TRIANGLES, true)` did **not** Y-flip top-down `deviceRegion` Y coordinates against the OpenGL bottom-up framebuffer (`H = 768`):
+     - For Kitty (`device.y ∈ [7, 733]`), scissor clipped to screen **`y ∈ [768 - 733, 768 - 7] = [35, 761]`**, erasing the top edge and top 28 px of both vertical borders (measured `V-LINE y=[34, 733]`) while allowing bottom glow down to `y=740`.
+     - For the `640×360` ghost (`device.y ∈ [203, 563]`), scissor clipped to **`y ∈ [768 - 563, 768 - 203] = [205, 565]`**, shaving off the top 2 px straight edge and leaving only the two rounded top corners poking into `y >= 205` (`sqrt(7.2² + 5.2²) - 7.2 = +1.68`) plus the full bottom edge.
+2. **Outer glow clipped to `w->frameGeometry()` on left/right:**
+   - In `paintWindow()`, `deviceRegion` is clipped to the window's painted region (no glow margin for borderless windows like Kitty), so measured outer glow dropped to zero at `x=62` (2 px left) and `x=739` (2 px right) (`R-G = -1` / `-4`), while the bottom leaked through because of the unflipped scissor.
+3. **Ghost border on invisible `xwaylandvideobridge`:**
+   - Live KWin query confirmed `xwaylandvideobridge` has `normalWindow=true`, `skipTaskbar=true`, `skipPager=true`, `skipSwitcher=true`, `opacity=0`, `frameGeometry=(403.333, 225.556, 711.111, 400)` (`640×360` at `0.9x` scale) — matching Screenshot 1 and the `journalctl` first-paint log exactly. `shouldGlow()` did not filter `isSkipSwitcher()`, `isDeleted()`, `isHidden()`, `opacity <= 0.01`, or `xwaylandvideobridge`.
+
+### What Changed
+- **[`kde/kwin-effects/active-glow/activeglow.h`](kde/kwin-effects/active-glow/activeglow.h) & [`activeglow.cpp`](kde/kwin-effects/active-glow/activeglow.cpp):**
+  - Replaced `vbo->render(deviceRegion, GL_TRIANGLES, true)` with an explicit `glScissor` loop over `clipRegion.rects()` using OpenGL bottom-up coordinates: `sy = targetH - (cr.y() - scaledRender.y() + renderOffset.y() + cr.height())`.
+  - Overrode `paintScreen()` to save the unclipped screen `deviceRegion` (`m_screenDeviceRegion`) for the current paint pass and intersected it with the window's padded `outerBounds` inside `paintWindow()`, preserving proper z-order (drawn right after `w`) and preventing partial-repaint overdraw without clipping outer glow to `frameGeometry()`.
+  - Tightened `shouldGlow()` to reject `isDeleted()`, `isHidden()`, `isSkipSwitcher()`, `opacity() <= 0.01`, and `xwaylandvideobridge` (plus `data.opacity() <= 0.01` in `paintWindow()`).
+  - Expanded the one-shot `qInfo()` log with `cls`, `renderTargetSize`, `renderOffset`, `screenRegionBounds`, and `clipBounds`.
+
+### Verification
+- Built cleanly with zero warnings/errors (`260856` bytes).
+- Installed via `pkexec cmake --install` to `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so`.
+- **Gotcha:** `QPluginLoader` never calls `dlclose()` inside `kwin_wayland`, so **log out and back in** once to load the updated `.so`.
+
+---
+
 ## 2026-12-27 (h) — Fix `kwin_active_glow` Double Y-Flip & Ring Damage Flickering
 
 **Base commit:** `e8e389e` (`main`)  

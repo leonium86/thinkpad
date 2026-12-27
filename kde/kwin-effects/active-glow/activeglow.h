@@ -24,6 +24,11 @@ public:
     int requestedEffectChainPosition() const override;
 
     void prePaintScreen(ScreenPrePaintData &data) override;
+    bool paintScreen(const RenderTarget &renderTarget,
+                     const RenderViewport &viewport,
+                     int mask,
+                     const Region &deviceRegion,
+                     LogicalOutput *screen) override;
     bool paintWindow(const RenderTarget &renderTarget,
                      const RenderViewport &viewport,
                      EffectWindow *w,
@@ -40,6 +45,8 @@ private:
     std::unique_ptr<GLShader> m_shader;
     bool m_shaderFailed = false;
     bool m_loggedPaint = false;
+    bool m_inPaintScreen = false;
+    Region m_screenDeviceRegion;
 
     QColor m_borderColor1 = QColor(QStringLiteral("#2dd4bf"));
     QColor m_borderColor2 = QColor(QStringLiteral("#5eead4"));
