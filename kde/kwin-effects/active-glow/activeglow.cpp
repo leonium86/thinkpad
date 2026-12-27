@@ -13,8 +13,10 @@
 #include <KConfigGroup>
 #include <KSharedConfig>
 
+#include <QDebug>
 #include <QVector2D>
 #include <QVector4D>
+#include <array>
 #include <epoxy/gl.h>
 
 namespace KWin
@@ -22,123 +24,104 @@ namespace KWin
 
 KWIN_EFFECT_FACTORY_ENABLED(ActiveGlowEffect, "metadata.json", return true;)
 
-static constexpr const char *kVertGLSL140 = R"(
-#version 140
-in vec2 position;
-in vec2 texcoord;
-uniform mat4 modelViewProjectionMatrix;
-out vec2 vPos;
-void main() {
-    vPos = position;
-    gl_Position = modelViewProjectionMatrix * vec4(position, 0.0, 1.0);
-}
-)";
+// NOTE: No leading newline before #version — GLSL ES compilers require #version on line 1.
+static constexpr const char *kVertGLSL330 =
+    "#version 330 core\n"
+    "layout(location = 0) in vec2 position;\n"
+    "uniform mat4 modelViewProjectionMatrix;\n"
+    "out vec2 vPos;\n"
+    "void main() {\n"
+    "    vPos = position;\n"
+    "    gl_Position = modelViewProjectionMatrix * vec4(position, 0.0, 1.0);\n"
+    "}\n";
 
-static constexpr const char *kFragGLSL140 = R"(
-#version 140
-in vec2 vPos;
-uniform vec4 uRect;          // x, y, w, h (logical coords)
-uniform vec4 uColor1;        // primary (premultiplied-friendly rgba)
-uniform vec4 uColor2;        // secondary
-uniform float uBorderWidth;
-uniform float uGlowRadius;
-uniform float uGlowOpacity;
-uniform float uCornerRadius;
-out vec4 fragColor;
+static constexpr const char *kFragGLSL330 =
+    "#version 330 core\n"
+    "in vec2 vPos;\n"
+    "uniform vec4 uRect;\n"
+    "uniform vec4 uColor1;\n"
+    "uniform vec4 uColor2;\n"
+    "uniform float uBorderWidth;\n"
+    "uniform float uGlowRadius;\n"
+    "uniform float uGlowOpacity;\n"
+    "uniform float uCornerRadius;\n"
+    "uniform float uOpacity;\n"
+    "out vec4 fragColor;\n"
+    "float sdRoundRect(vec2 p, vec2 b, float r) {\n"
+    "    vec2 q = abs(p) - b + vec2(r);\n"
+    "    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;\n"
+    "}\n"
+    "void main() {\n"
+    "    vec2 halfSize = uRect.zw * 0.5;\n"
+    "    vec2 center = uRect.xy + halfSize;\n"
+    "    float r = clamp(uCornerRadius, 0.0, min(halfSize.x, halfSize.y));\n"
+    "    float d = sdRoundRect(vPos - center, halfSize, r);\n"
+    "    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);\n"
+    "    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);\n"
+    "    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);\n"
+    "    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
+    "    float outerDist = max(d - uBorderWidth * 0.5, 0.0);\n"
+    "    float glowAlpha = 0.0;\n"
+    "    if (d >= -0.5 && uGlowRadius > 0.5) {\n"
+    "        float normDist = outerDist / uGlowRadius;\n"
+    "        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));\n"
+    "    }\n"
+    "    float a = clamp(max(borderAlpha, glowAlpha) * uOpacity, 0.0, 1.0);\n"
+    "    if (a < 0.002) {\n"
+    "        discard;\n"
+    "    }\n"
+    "    fragColor = vec4(col * a, a);\n"
+    "}\n";
 
-float sdRoundRect(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + vec2(r);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
+static constexpr const char *kVertGLES =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "layout(location = 0) in vec2 position;\n"
+    "uniform mat4 modelViewProjectionMatrix;\n"
+    "out vec2 vPos;\n"
+    "void main() {\n"
+    "    vPos = position;\n"
+    "    gl_Position = modelViewProjectionMatrix * vec4(position, 0.0, 1.0);\n"
+    "}\n";
 
-void main() {
-    vec2 halfSize = uRect.zw * 0.5;
-    vec2 center = uRect.xy + halfSize;
-    float r = clamp(uCornerRadius, 0.0, min(halfSize.x, halfSize.y));
-    float d = sdRoundRect(vPos - center, halfSize, r);
-
-    // Subtle diagonal gradient between PRIMARY and SECONDARY
-    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);
-    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);
-    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);
-
-    // Crisp anti-aliased border ring just outside the window edge
-    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));
-
-    // Soft exponential outer glow halo outside the border
-    float outerDist = max(d - uBorderWidth * 0.5, 0.0);
-    float glowAlpha = 0.0;
-    if (d >= -0.5 && uGlowRadius > 0.5) {
-        float normDist = outerDist / uGlowRadius;
-        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));
-    }
-
-    float a = clamp(max(borderAlpha, glowAlpha), 0.0, 1.0);
-    if (a < 0.002) {
-        discard;
-    }
-    // Premultiplied alpha output
-    fragColor = vec4(col * a, a);
-}
-)";
-
-static constexpr const char *kVertGLES = R"(
-#version 300 es
-precision highp float;
-in vec2 position;
-in vec2 texcoord;
-uniform mat4 modelViewProjectionMatrix;
-out vec2 vPos;
-void main() {
-    vPos = position;
-    gl_Position = modelViewProjectionMatrix * vec4(position, 0.0, 1.0);
-}
-)";
-
-static constexpr const char *kFragGLES = R"(
-#version 300 es
-precision highp float;
-in vec2 vPos;
-uniform vec4 uRect;
-uniform vec4 uColor1;
-uniform vec4 uColor2;
-uniform float uBorderWidth;
-uniform float uGlowRadius;
-uniform float uGlowOpacity;
-uniform float uCornerRadius;
-out vec4 fragColor;
-
-float sdRoundRect(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + vec2(r);
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-}
-
-void main() {
-    vec2 halfSize = uRect.zw * 0.5;
-    vec2 center = uRect.xy + halfSize;
-    float r = clamp(uCornerRadius, 0.0, min(halfSize.x, halfSize.y));
-    float d = sdRoundRect(vPos - center, halfSize, r);
-
-    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);
-    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);
-    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);
-
-    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));
-
-    float outerDist = max(d - uBorderWidth * 0.5, 0.0);
-    float glowAlpha = 0.0;
-    if (d >= -0.5 && uGlowRadius > 0.5) {
-        float normDist = outerDist / uGlowRadius;
-        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));
-    }
-
-    float a = clamp(max(borderAlpha, glowAlpha), 0.0, 1.0);
-    if (a < 0.002) {
-        discard;
-    }
-    fragColor = vec4(col * a, a);
-}
-)";
+static constexpr const char *kFragGLES =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "in vec2 vPos;\n"
+    "uniform vec4 uRect;\n"
+    "uniform vec4 uColor1;\n"
+    "uniform vec4 uColor2;\n"
+    "uniform float uBorderWidth;\n"
+    "uniform float uGlowRadius;\n"
+    "uniform float uGlowOpacity;\n"
+    "uniform float uCornerRadius;\n"
+    "uniform float uOpacity;\n"
+    "out vec4 fragColor;\n"
+    "float sdRoundRect(vec2 p, vec2 b, float r) {\n"
+    "    vec2 q = abs(p) - b + vec2(r);\n"
+    "    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;\n"
+    "}\n"
+    "void main() {\n"
+    "    vec2 halfSize = uRect.zw * 0.5;\n"
+    "    vec2 center = uRect.xy + halfSize;\n"
+    "    float r = clamp(uCornerRadius, 0.0, min(halfSize.x, halfSize.y));\n"
+    "    float d = sdRoundRect(vPos - center, halfSize, r);\n"
+    "    vec2 norm = clamp((vPos - uRect.xy) / max(uRect.zw, vec2(1.0)), 0.0, 1.0);\n"
+    "    float t = clamp(0.5 * (norm.x + norm.y), 0.0, 1.0);\n"
+    "    vec3 col = mix(uColor1.rgb, uColor2.rgb, t);\n"
+    "    float borderAlpha = smoothstep(-1.0, 0.0, d) * (1.0 - smoothstep(uBorderWidth - 0.5, uBorderWidth + 0.75, d));\n"
+    "    float outerDist = max(d - uBorderWidth * 0.5, 0.0);\n"
+    "    float glowAlpha = 0.0;\n"
+    "    if (d >= -0.5 && uGlowRadius > 0.5) {\n"
+    "        float normDist = outerDist / uGlowRadius;\n"
+    "        glowAlpha = uGlowOpacity * exp(-2.8 * normDist) * (1.0 - smoothstep(0.75, 1.0, normDist));\n"
+    "    }\n"
+    "    float a = clamp(max(borderAlpha, glowAlpha) * uOpacity, 0.0, 1.0);\n"
+    "    if (a < 0.002) {\n"
+    "        discard;\n"
+    "    }\n"
+    "    fragColor = vec4(col * a, a);\n"
+    "}\n";
 
 ActiveGlowEffect::ActiveGlowEffect()
 {
@@ -185,6 +168,10 @@ ActiveGlowEffect::ActiveGlowEffect()
             m_lastActive = nullptr;
         }
     });
+
+    if (m_lastActive) {
+        repaintGlow(m_lastActive);
+    }
 }
 
 ActiveGlowEffect::~ActiveGlowEffect() = default;
@@ -267,13 +254,20 @@ bool ActiveGlowEffect::ensureShader()
     }
     const bool gles = !epoxy_is_desktop_gl();
     m_shader = ctx->shaderManager()->loadShaderFromCode(
-        QByteArray(gles ? kVertGLES : kVertGLSL140),
-        QByteArray(gles ? kFragGLES : kFragGLSL140)
+        QByteArray(gles ? kVertGLES : kVertGLSL330),
+        QByteArray(gles ? kFragGLES : kFragGLSL330)
     );
     if (!m_shader) {
+        qWarning() << "kwin_active_glow: shader compilation/linking failed (gles=" << gles << ")";
         m_shaderFailed = true;
         return false;
     }
+    const int posLoc = m_shader->attributeLocation("position");
+    if (posLoc != VA_Position) {
+        qWarning() << "kwin_active_glow: unexpected 'position' attribute location:" << posLoc;
+    }
+    qInfo() << "kwin_active_glow: shader ready (gles=" << gles << ", posLoc=" << posLoc
+            << ", colors=" << m_borderColor1.name() << m_borderColor2.name() << ")";
     return true;
 }
 
@@ -286,23 +280,49 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
 {
     const bool drawn = effects->paintWindow(renderTarget, viewport, w, mask, deviceRegion, data);
 
-    if (!shouldGlow(w) || !ensureShader()) {
+    if (!shouldGlow(w) || (mask & PAINT_WINDOW_TRANSFORMED) || !ensureShader()) {
         return drawn;
     }
 
-    const RectF g = w->frameGeometry();
-    const float pad = m_glowRadius + m_borderWidth + 2.0f;
+    const float scale = static_cast<float>(viewport.scale());
+    const RectF g = viewport.mapToRenderTarget(w->frameGeometry());
+    const float borderWidth = m_borderWidth * scale;
+    const float glowRadius = m_glowRadius * scale;
+    const float cornerRadius = m_cornerRadius * scale;
+    const float pad = glowRadius + borderWidth + 2.0f;
     const float x1 = static_cast<float>(g.x()) - pad;
     const float y1 = static_cast<float>(g.y()) - pad;
     const float x2 = static_cast<float>(g.x() + g.width()) + pad;
     const float y2 = static_cast<float>(g.y() + g.height()) + pad;
 
+    if (!m_loggedPaint) {
+        m_loggedPaint = true;
+        qInfo() << "kwin_active_glow: first paintWindow logical=" << w->frameGeometry()
+                << "renderTarget=" << g << "scale=" << scale
+                << "infinite=" << (deviceRegion == Region::infinite());
+    }
+
     EglContext *ctx = EglContext::currentContext();
     ShaderManager *sm = ctx->shaderManager();
 
-    GLboolean blendWasEnabled = glIsEnabled(GL_BLEND);
+    const GLboolean blendWasEnabled = glIsEnabled(GL_BLEND);
+    const GLboolean depthWasEnabled = glIsEnabled(GL_DEPTH_TEST);
+    const GLboolean cullWasEnabled = glIsEnabled(GL_CULL_FACE);
+    GLint prevSrcRgb = GL_ONE, prevDstRgb = GL_ONE_MINUS_SRC_ALPHA;
+    GLint prevSrcA = GL_ONE, prevDstA = GL_ONE_MINUS_SRC_ALPHA;
+    glGetIntegerv(GL_BLEND_SRC_RGB, &prevSrcRgb);
+    glGetIntegerv(GL_BLEND_DST_RGB, &prevDstRgb);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &prevSrcA);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &prevDstA);
+
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    if (depthWasEnabled) {
+        glDisable(GL_DEPTH_TEST);
+    }
+    if (cullWasEnabled) {
+        glDisable(GL_CULL_FACE);
+    }
 
     sm->pushShader(m_shader.get());
     m_shader->setUniform("modelViewProjectionMatrix", viewport.projectionMatrix());
@@ -318,35 +338,48 @@ bool ActiveGlowEffect::paintWindow(const RenderTarget &renderTarget,
                                               m_borderColor2.greenF(),
                                               m_borderColor2.blueF(),
                                               1.0f));
-    m_shader->setUniform("uBorderWidth", m_borderWidth);
-    m_shader->setUniform("uGlowRadius", m_glowRadius);
+    m_shader->setUniform("uBorderWidth", borderWidth);
+    m_shader->setUniform("uGlowRadius", glowRadius);
     m_shader->setUniform("uGlowOpacity", m_glowOpacity);
-    m_shader->setUniform("uCornerRadius", m_cornerRadius);
+    m_shader->setUniform("uCornerRadius", cornerRadius);
+    m_shader->setUniform("uOpacity", static_cast<float>(data.opacity()));
+
+    const std::array<QVector2D, 6> verts = {
+        QVector2D(x1, y1), QVector2D(x2, y1), QVector2D(x2, y2),
+        QVector2D(x1, y1), QVector2D(x2, y2), QVector2D(x1, y2),
+    };
 
     GLVertexBuffer *vbo = GLVertexBuffer::streamingBuffer();
     vbo->reset();
-    static constexpr GLVertexAttrib layout[] = {
-        {VA_Position, 2, GL_FLOAT, offsetof(GLVertex2D, position)},
-        {VA_TexCoord, 2, GL_FLOAT, offsetof(GLVertex2D, texcoord)},
-    };
-    vbo->setAttribLayout(std::span(layout, 2), sizeof(GLVertex2D));
-
-    if (auto map = vbo->map<GLVertex2D>(6)) {
-        auto &verts = *map;
-        verts[0] = {QVector2D(x1, y1), QVector2D(0.0f, 0.0f)};
-        verts[1] = {QVector2D(x2, y1), QVector2D(1.0f, 0.0f)};
-        verts[2] = {QVector2D(x2, y2), QVector2D(1.0f, 1.0f)};
-        verts[3] = {QVector2D(x1, y1), QVector2D(0.0f, 0.0f)};
-        verts[4] = {QVector2D(x2, y2), QVector2D(1.0f, 1.0f)};
-        verts[5] = {QVector2D(x1, y2), QVector2D(0.0f, 1.0f)};
-        vbo->unmap();
-        vbo->bindArrays();
+    vbo->setVertices(verts);
+    vbo->bindArrays();
+    if (deviceRegion == Region::infinite()) {
         vbo->render(GL_TRIANGLES);
-        vbo->unbindArrays();
+    } else {
+        const GLboolean scissorWasEnabled = glIsEnabled(GL_SCISSOR_TEST);
+        GLint prevScissor[4] = {0, 0, 0, 0};
+        if (scissorWasEnabled) {
+            glGetIntegerv(GL_SCISSOR_BOX, prevScissor);
+        }
+        glEnable(GL_SCISSOR_TEST);
+        vbo->render(deviceRegion, GL_TRIANGLES, true);
+        if (scissorWasEnabled) {
+            glScissor(prevScissor[0], prevScissor[1], prevScissor[2], prevScissor[3]);
+        } else {
+            glDisable(GL_SCISSOR_TEST);
+        }
     }
+    vbo->unbindArrays();
 
     sm->popShader();
 
+    if (cullWasEnabled) {
+        glEnable(GL_CULL_FACE);
+    }
+    if (depthWasEnabled) {
+        glEnable(GL_DEPTH_TEST);
+    }
+    glBlendFuncSeparate(prevSrcRgb, prevDstRgb, prevSrcA, prevDstA);
     if (!blendWasEnabled) {
         glDisable(GL_BLEND);
     }

@@ -4,6 +4,31 @@
 
 ---
 
+## 2026-12-27 (g) — Fix `kwin_active_glow` Drawing 0 Vertices & Fractional Scale Mismatch
+
+**Base commit:** `082c8b6` (`main`)  
+**Issue reported:** Active window border glow was still invisible even though `kwin_active_glow` was loaded in KWin (`Currently Active Effects: blur, kwin_active_glow`).
+
+### Root Causes
+1. **0 vertices drawn (primary bug):** `paintWindow()` called `vbo->reset()` (which resets `vertexCount` to `0`) followed by `vbo->map<GLVertex2D>(6)` + `vbo->render(GL_TRIANGLES)` without ever calling `setVertexCount(6)` — so `glDrawArrays(GL_TRIANGLES, 0, 0)` drew literally 0 pixels on every frame with zero GL errors. Confirmed by sampling screenshot pixels around the active Kitty window at both scaled (`0.9x`) and logical (`1.0x`) coordinates.
+2. **Coordinate mismatch at fractional scaling (`eDP-1` is `Scale: 0.9`):** `viewport.projectionMatrix()` expects render-target (device) coordinates, whereas `activeglow.cpp` passed logical `w->frameGeometry()` directly (11% oversized/shifted).
+3. **GLSL / GL state hygiene:** Leading newline before `#version 300 es` / `#version 140`, implicit vertex attribute location for `position` (dropped unused `texcoord` and added explicit `layout(location = 0)` on GLSL ES 3.00 / GLSL 330 core), missing `GL_DEPTH_TEST`/`GL_CULL_FACE`/`GL_BLEND_SRC/DST` save/restore, missing `data.opacity()` multiplication, missing `deviceRegion` scissor clipping, and no diagnostic logging on shader failure.
+
+### What Changed
+- **[`kde/kwin-effects/active-glow/activeglow.cpp`](kde/kwin-effects/active-glow/activeglow.cpp) & [`activeglow.h`](kde/kwin-effects/active-glow/activeglow.h):**
+  - Switched VBO upload to `std::array<QVector2D, 6>` + `vbo->setVertices(verts)` (sets data, `VA_Position` layout, and `vertexCount = 6` atomically).
+  - Mapped window geometry via `viewport.mapToRenderTarget(w->frameGeometry())` and scaled `borderWidth`, `glowRadius`, and `cornerRadius` by `viewport.scale()`.
+  - Removed leading newline before `#version`, upgraded desktop shader to `#version 330 core`, added `layout(location = 0) in vec2 position;`, dropped unused `texcoord`, added `uOpacity` (`data.opacity()`), skipped glow during `PAINT_WINDOW_TRANSFORMED`, and triggered `repaintGlow(m_lastActive)` in the constructor.
+  - Saved/restored `GL_BLEND`, `GL_BLEND_SRC/DST` (RGB & Alpha), `GL_DEPTH_TEST`, `GL_CULL_FACE`, and `GL_SCISSOR_TEST`, and clipped to `deviceRegion` when non-infinite via `vbo->render(deviceRegion, GL_TRIANGLES, true)`.
+  - Added `qWarning()` on shader compile/link/attrib failure and one-shot `qInfo()` on shader init and first `paintWindow`.
+
+### Verification
+- Tested shader compilation & linking standalone on live Mesa Intel UHD 620 OpenGL ES 3.2: `compile=1`, `link=1`, `posLoc=0` (and confirmed old shader actually linked with `posLoc=0, texLoc=-1`, proving `vertexCount == 0` was the real blocker).
+- Rebuilt `kwin_active_glow.so` (228K) with zero warnings and installed via `pkexec cmake --install` to `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so`.
+- **Gotcha (hot-reload):** `QPluginLoader` never calls `dlclose()` inside `kwin_wayland`, so `unloadEffect` + `loadEffect` reuses the old `.so` in memory (confirmed by absence of the new `qInfo()` line in `journalctl`). **Log out and back in** once to load the updated plugin binary.
+
+---
+
 ## 2026-12-27 (f) — Install & Verify `kwin_active_glow` Live
 
 **Base commit:** `1b1b457` (`main`)  

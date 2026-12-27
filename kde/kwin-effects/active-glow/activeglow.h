@@ -38,6 +38,7 @@ private:
 
     std::unique_ptr<GLShader> m_shader;
     bool m_shaderFailed = false;
+    bool m_loggedPaint = false;
 
     QColor m_borderColor1 = QColor(QStringLiteral("#2dd4bf"));
     QColor m_borderColor2 = QColor(QStringLiteral("#5eead4"));
