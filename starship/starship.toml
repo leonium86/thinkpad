@@ -29,15 +29,15 @@ vimcmd_symbol  = "[❮](bold fg:#34d399)"
 # -------------------------------------------------------------------
 [username]
 # Toggle: set `true` to always show your username, `false` to show only on SSH/root
-show_always = false
+show_always = true
 style_user  = "bold fg:#2dd4bf"
-format      = "[$user]($style) "
+format      = "[$user]($style)"
 
 [hostname]
 # Toggle: set `true` to hide hostname on local terminals and show only over SSH
 ssh_only = false
 style    = "fg:#14b8a6"
-format   = "[$ssh_symbol$hostname]($style) "
+format   = "[@](fg:#99f6e4)[$ssh_symbol$hostname]($style) "
 
 # -------------------------------------------------------------------
 # DIRECTORY

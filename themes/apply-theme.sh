@@ -855,14 +855,14 @@ error_symbol   = "[❯](bold fg:$ERR)"
 vimcmd_symbol  = "[❮](bold fg:$OK)"
 
 [username]
-show_always = false
+show_always = true
 style_user  = "bold fg:$PRIMARY"
-format      = "[\$user](\$style) "
+format      = "[\$user](\$style)"
 
 [hostname]
 ssh_only = false
 style    = "fg:$GRAD_A"
-format   = "[\$ssh_symbol\$hostname](\$style) "
+format   = "[@](fg:$MUTED)[\$ssh_symbol\$hostname](\$style) "
 
 [directory]
 style             = "bold fg:$SECONDARY"

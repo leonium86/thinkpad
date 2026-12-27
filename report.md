@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-28 (d) — Show `user@host` (`leo@feds`) in Starship Prompt
+
+**Base commit:** `6768ce2` (`main`)  
+**What changed:** Updated `[username]` and `[hostname]` in both [`starship/starship.toml`](starship/starship.toml) and [`themes/apply-theme.sh`](themes/apply-theme.sh) to set `show_always = true` and render `leo@feds ` (with `@` tinted to `$MUTED`, matching Fastfetch's title separator).
+
+### Why
+- Starship previously hid `leo` on local terminals (`show_always = false`) while keeping `feds` visible (`ssh_only = false`), displaying only `feds 󰉋 ~`.
+
+### Verification
+- `bash -n themes/apply-theme.sh` passed.
+- Regenerated `~/.config/dotfiles-theme/starship.toml` via `themes/apply-theme.sh --no-kde-colors --no-wallpaper miko`.
+- Verified `STARSHIP_CONFIG=~/.config/dotfiles-theme/starship.toml starship prompt` renders `leo@feds` cleanly.
+
+---
+
 ## 2026-12-28 (c) — Show Per-Battery `BAT0`/`BAT1` Labels with Inline Health in Fastfetch
 
 **Base commit:** `b2361b6` (`main`)  
