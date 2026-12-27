@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-27 (f) — Install & Verify `kwin_active_glow` Live
+
+**Base commit:** `1b1b457` (`main`)  
+**What changed:** Finished the pending `sudo` install step from `2026-12-27 (e)` — installed `kwin_active_glow.so` via `pkexec cmake --install` and loaded it live in KWin (`org.kde.kwin.Effects.loadEffect kwin_active_glow`). Updated this diary to reflect completion.
+
+### Verification
+- `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so` (218K) is installed and persisted.
+- KWin reports `kwin_active_glow` loaded (`diminactive` unloaded, only `dimscreen` remains); `window-gaps` script reports `(true,)`.
+- `kwinrc` confirms `BorderColor=#ff3b52`, `BorderColor2=#ff9eb5` (`calli`), `kwin_active_glowEnabled=true`, `diminactiveEnabled=false`, `window-gapsEnabled=true`, and `[Tiling]` `padding=8` across all 4 monitor/activity sections.
+- `journalctl --user -u plasma-kwin_wayland.service -b` shows zero shader, OpenGL, or plugin errors for `kwin_active_glow`.
+- `hololive-tray-tint.service` has been active for 18 h with zero warnings, mirroring `discord_status_icon_1` → `#ff3b52` and hiding the raw white icon via `disabledStatusNotifiers`.
+
+---
+
 ## 2026-12-27 (e) — Theme Third-Party Tray Icons, Active Window Border Glow & Window Gaps
 
 **Base commit:** `517c71c` (`main`)  
@@ -33,7 +47,7 @@
 - `hololive-tray-tint.service` active and running with **zero** warnings after `GLibUnix` fix; Discord mirror (`hololive_tint_discord_status_icon_1`) exposes `Menu: /MenuBar`, `MenuProxy GetLayout` returns `rev: 2, children: 10`, primary logo pixels re-tinted to exact `calli` `#ff3b52` (`(255, 59, 82)`), unread dot `(240, 71, 71)` preserved, original `discord_status_icon_1` hidden in `disabledStatusNotifiers`.
 - `diminactive` unloaded live; `window-gaps` loaded (`isScriptLoaded` → `true`); `padding=8` active.
 - `kwin_active_glow.so` compiled cleanly with `qt_plugin_instance` exported and install destination verified as `/usr/lib64/qt6/plugins/kwin/effects/plugins`.
-- **Manual step pending (sudo):** `sudo cmake --install ~/thinkpad/kde/kwin-effects/active-glow/build` (then log out/in or `gdbus call --session --dest org.kde.KWin --object-path /Effects --method org.kde.kwin.Effects.loadEffect kwin_active_glow`) to activate the CSD+SSD OpenGL border glow plugin.
+- ~~**Manual step pending (sudo):**~~ Completed in `2026-12-27 (f)` (`kwin_active_glow.so` installed to `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so` and loaded live).
 
 ---
 
