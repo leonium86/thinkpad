@@ -4,6 +4,25 @@
 
 ---
 
+## 2026-12-28 (c) — Show Per-Battery `BAT0`/`BAT1` Labels with Inline Health in Fastfetch
+
+**Base commit:** `b2361b6` (`main`)  
+**What changed:** Replaced the generic `battery` module (which hid which battery was `BAT0` vs `BAT1`) and separate `Bat Health` row in [`fastfetch/config.jsonc`](fastfetch/config.jsonc) with two `command` modules (`BAT0` and `BAT1`) styled with the existing `keyColor: "32"` (auto-synced to `$SECONDARY` by `themes/apply-theme.sh`).
+
+### Details
+- Format: `<pct>% [Charging|Discharging|Full] (health <h>%, <c> cycles)` — omits `[Not charging]` / `[Unknown]` just like Fastfetch's built-in module.
+- Charge percentage is color-coded (green `≥ 50%`, yellow `20–49%`, red `< 20%`); Fastfetch strips ANSI cleanly when `--pipe true`.
+- Falls back to `charge_full`/`charge_full_design` if `energy_*` files are absent, and exits `1` when a battery is missing/not present so Fastfetch silently skips it on desktops, VMs, or single-battery laptops.
+
+### Verification
+- Regenerated `~/.config/dotfiles-theme/fastfetch.jsonc` via `themes/apply-theme.sh --no-kde-colors --no-wallpaper miko`.
+- Verified both `fastfetch -c ~/.config/dotfiles-theme/fastfetch.jsonc --pipe true` and `--pipe false`:
+  - `BAT0 󰄾 73% (health 79%, 952 cycles)`
+  - `BAT1 󰄾 49% [Discharging] (health 83%, 29 cycles)`
+- Confirmed truecolor key tinting (`#ffd166`) matches `CPU`/`Memory`/`Storage`.
+
+---
+
 ## 2026-12-28 (b) — Patch `btop` for ThinkPad Dual-Battery Combined Stats & Signed Wattage
 
 **Base commit:** `e644d19` (`main`)  

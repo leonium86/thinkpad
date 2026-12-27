@@ -95,18 +95,19 @@
             "folders": "/",
             "format": "{size-used} / {size-total} ({size-percentage})"
         },
-        {
-            "type": "battery",
-            "key": "Battery",
-            "keyColor": "32"
-        },
-        // Custom Linux laptop battery health & cycle count module.
-        // Safe to remove on desktops or VMs without /sys/class/power_supply/BAT*.
+        // Per-battery status, charge %, health & cycle count (BAT0/BAT1).
+        // Automatically skipped on systems missing a battery (desktops, VMs, single-battery laptops).
         {
             "type": "command",
-            "key": "Bat Health",
+            "key": "BAT0",
             "keyColor": "32",
-            "text": "out=\"\"; for b in /sys/class/power_supply/BAT*; do if [ -f \"$b/energy_full\" ] && [ -f \"$b/energy_full_design\" ] && [ \"$(cat \"$b/present\" 2>/dev/null)\" = \"1\" ]; then h=$(awk '{f=$1} END {getline < \"'$b'/energy_full_design\"; printf \"%.0f%%\", (f/$1)*100}' \"$b/energy_full\"); c=$(cat \"$b/cycle_count\" 2>/dev/null); [ -n \"$out\" ] && out=\"$out | \"; out=\"${out}$(basename $b): ${h} (${c} cycles)\"; fi; done; echo \"$out\""
+            "text": "b=/sys/class/power_supply/BAT0; [ \"$(cat \"$b/present\" 2>/dev/null)\" = 1 ] || exit 1; p=$(cat \"$b/capacity\" 2>/dev/null); [ -n \"$p\" ] || exit 1; s=$(cat \"$b/status\" 2>/dev/null); case \"$s\" in Charging|Discharging|Full) st=\" [$s]\";; *) st=\"\";; esac; h=\"\"; if [ -f \"$b/energy_full\" ] && [ -f \"$b/energy_full_design\" ]; then h=$(awk 'NR==FNR{f=$1;next} {if($1>0) printf \"%.0f%%\", (f/$1)*100}' \"$b/energy_full\" \"$b/energy_full_design\"); elif [ -f \"$b/charge_full\" ] && [ -f \"$b/charge_full_design\" ]; then h=$(awk 'NR==FNR{f=$1;next} {if($1>0) printf \"%.0f%%\", (f/$1)*100}' \"$b/charge_full\" \"$b/charge_full_design\"); fi; c=$(cat \"$b/cycle_count\" 2>/dev/null); extra=\"\"; [ -n \"$h\" ] && extra=\"health $h\"; [ -n \"$c\" ] && [ \"$c\" -gt 0 ] 2>/dev/null && extra=\"${extra:+$extra, }$c cycles\"; col=32; [ \"$p\" -lt 50 ] 2>/dev/null && col=33; [ \"$p\" -lt 20 ] 2>/dev/null && col=31; printf '\\033[%sm%s%%\\033[0m%s%s\\n' \"$col\" \"$p\" \"$st\" \"${extra:+ ($extra)}\""
+        },
+        {
+            "type": "command",
+            "key": "BAT1",
+            "keyColor": "32",
+            "text": "b=/sys/class/power_supply/BAT1; [ \"$(cat \"$b/present\" 2>/dev/null)\" = 1 ] || exit 1; p=$(cat \"$b/capacity\" 2>/dev/null); [ -n \"$p\" ] || exit 1; s=$(cat \"$b/status\" 2>/dev/null); case \"$s\" in Charging|Discharging|Full) st=\" [$s]\";; *) st=\"\";; esac; h=\"\"; if [ -f \"$b/energy_full\" ] && [ -f \"$b/energy_full_design\" ]; then h=$(awk 'NR==FNR{f=$1;next} {if($1>0) printf \"%.0f%%\", (f/$1)*100}' \"$b/energy_full\" \"$b/energy_full_design\"); elif [ -f \"$b/charge_full\" ] && [ -f \"$b/charge_full_design\" ]; then h=$(awk 'NR==FNR{f=$1;next} {if($1>0) printf \"%.0f%%\", (f/$1)*100}' \"$b/charge_full\" \"$b/charge_full_design\"); fi; c=$(cat \"$b/cycle_count\" 2>/dev/null); extra=\"\"; [ -n \"$h\" ] && extra=\"health $h\"; [ -n \"$c\" ] && [ \"$c\" -gt 0 ] 2>/dev/null && extra=\"${extra:+$extra, }$c cycles\"; col=32; [ \"$p\" -lt 50 ] 2>/dev/null && col=33; [ \"$p\" -lt 20 ] 2>/dev/null && col=31; printf '\\033[%sm%s%%\\033[0m%s%s\\n' \"$col\" \"$p\" \"$st\" \"${extra:+ ($extra)}\""
         },
         // Optional local IP line:
         // { "type": "localip", "key": "Local IP", "keyColor": "32", "showIpv4": true, "showIpv6": false },
