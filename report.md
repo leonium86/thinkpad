@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-28 — Make OpenCode `PATH` Entry Portable in `fish/config.fish`
+
+**Base commit:** `359f6be` (`main`)  
+**What changed:** Moved the OpenCode installer's hardcoded `fish_add_path /home/leo/.opencode/bin` from the bottom of [`fish/config.fish`](fish/config.fish) into the portable user bin line in Section 1 (`fish_add_path -g ~/.local/bin ~/bin ~/.opencode/bin`).
+
+### Why
+- Keeps `opencode` callable directly from Fish while removing the machine-specific `/home/leo` path.
+
+### Verification
+- `fish -n fish/config.fish` passed.
+- Verified `fish -c 'source ~/thinkpad/fish/config.fish; which opencode'` resolves to `/home/leo/.opencode/bin/opencode`.
+
+---
+
 ## 2026-12-27 (j) — Remove Active-Window Border Glow (`kwin_active_glow` & Breeze Shadow Glow)
 
 **Base commit:** `4290c08` (`main`)  

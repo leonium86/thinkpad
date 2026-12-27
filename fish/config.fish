@@ -8,7 +8,7 @@
 # 1. ENVIRONMENT & PATH
 # -------------------------------------------------------------------
 # Portable user bin paths (works regardless of username or distro)
-fish_add_path -g ~/.local/bin ~/bin
+fish_add_path -g ~/.local/bin ~/bin ~/.opencode/bin
 
 # Default terminal text editor
 # Toggle: change `nano` to `nvim`, `vim`, or `micro` if preferred.
