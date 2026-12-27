@@ -56,7 +56,7 @@ thinkpad/
 ├── starship/starship.toml     # Starship prompt config
 ├── fastfetch/config.jsonc     # Fastfetch compact greeting & battery module (truecolor-synced via active theme)
 ├── bat/config                 # bat pager theme (`ansi`) & italic text
-├── btop/                      # btop config (themed via `hololive-active.theme`)
+├── btop/                      # btop config + dual-battery/signed-wattage patch & builder (`build-btop.sh`)
 ├── git/gitconfig              # Portable Git defaults (`~/.gitconfig.local` for identity)
 ├── gh/config.yml              # Portable GitHub CLI defaults (no tokens)
 ├── tmux/tmux.conf             # tmux config (splits, mouse, Wayland/X11 clipboard, theme hook)
@@ -83,7 +83,7 @@ All configs include inline `# Toggle:` comments for quick adjustments.
 | **Starship** | `starship/starship.toml` | `~/.config/starship.toml` | Prompt symbols, git & language status |
 | **Fastfetch** | `fastfetch/config.jsonc` | `~/.config/fastfetch/config.jsonc` | Compact system & battery card |
 | **bat** | `bat/config` | `~/.config/bat/config` | Uses Kitty's ANSI palette |
-| **btop** | `btop/btop.conf` | `~/.config/btop/btop.conf` | Uses active Hololive VTuber theme (`hololive-active.theme`), auto battery detection |
+| **btop** | `btop/btop.conf` + `btop/patches/dual-battery.patch` | `~/.config/btop/btop.conf` + `~/.local/bin/btop` | Uses active Hololive VTuber theme (`hololive-active.theme`), combined `BAT0`+`BAT1` %, active battery label (`BAT0`/`BAT1`), and signed `+/-` total wattage |
 | **Nano** | `nano/nanorc` | `~/.config/nano/nanorc` | Syntax highlighting, line numbers, 4-space tabs |
 | **Git** | `git/gitconfig` | `~/.config/git/config` | Put identity (`user.name`/`user.email`) in `~/.gitconfig.local`; includes themed `delta` config |
 | **GitHub CLI** | `gh/config.yml` | `~/.config/gh/config.yml` | Portable defaults (HTTPS, `bat` pager, no tokens) |

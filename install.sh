@@ -345,6 +345,15 @@ set_default_shell() {
 $DO_PACKAGES && install_packages
 $DO_FONT     && install_font
 $DO_LINKS    && link_configs
+
+if $DO_PACKAGES && [ -x "$DOTFILES_DIR/btop/build-btop.sh" ]; then
+    if $DRY_RUN; then
+        "$DOTFILES_DIR/btop/build-btop.sh" --dry-run
+    else
+        "$DOTFILES_DIR/btop/build-btop.sh" || warn "Could not build patched btop; falling back to distro btop."
+    fi
+fi
+
 $DO_THEME    && apply_theme
 
 if $DO_GDRIVE; then

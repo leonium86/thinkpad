@@ -1,0 +1,234 @@
+diff --git a/src/btop_draw.cpp b/src/btop_draw.cpp
+index fbc99c0..5362ac0 100644
+--- a/src/btop_draw.cpp
++++ b/src/btop_draw.cpp
+@@ -352,7 +352,7 @@ namespace Draw {
+ 
+ 		}
+ 
+-		clock_str = uresize(clock_str, std::max(10, width - 66 - (Term::width >= 100 and Config::getB("show_battery") and Cpu::has_battery ? 22 : 0)));
++		clock_str = uresize(clock_str, std::max(10, width - 66 - (Term::width >= 112 and Config::getB("show_battery") and Cpu::has_battery ? 25 : 0)));
+ 		out.clear();
+ 
+ 		if (clock_str.size() != clock_len) {
+@@ -752,21 +752,36 @@ namespace Cpu {
+ 				old_watts = watts;
+ 				old_seconds = seconds;
+ 				old_status = status;
++				const auto sep_pos = status.find(':');
++				const string bat_state = (sep_pos != string::npos ? status.substr(0, sep_pos) : status);
++				const string bat_label = (sep_pos != string::npos and sep_pos + 1 < status.size() ? status.substr(sep_pos + 1) : "BAT");
+ 				const string str_time = (seconds > 0 ? sec_to_dhms(seconds, false, true) : "");
+ 				const string str_percent = to_string(percent) + '%';
+-				const string str_watts = (watts != -1 and Config::getB("show_battery_watts") ? fmt::format("{:.2f}", watts) + 'W' : "");
+-				const auto& bat_symbol = bat_symbols.at((bat_symbols.contains(status) ? status : "unknown"));
+-				const int current_len = (Term::width >= 100 ? 11 : 0) + str_time.size() + str_percent.size() + str_watts.size() + to_string(Config::getI("update_ms")).size();
+-				const int current_pos = Term::width - current_len - 17;
++				string str_watts;
++				if (watts != -1 and Config::getB("show_battery_watts")) {
++					const string sign = (watts > 0.0F
++						? (bat_state == "charging" ? "+" : (bat_state == "discharging" ? "-" : ""))
++						: "");
++					str_watts = sign + fmt::format("{:.2f}", watts) + 'W';
++				}
++				const auto& bat_symbol = bat_symbols.at((bat_symbols.contains(bat_state) ? bat_state : "unknown"));
++				const int label_extra = static_cast<int>(bat_label.size()) - 3;
++				const bool show_meter = (Term::width >= 112);
++				const bool show_time = (not str_time.empty() and Term::width >= 88);
++				const string eff_time = (show_time ? str_time : "");
++				const int bat_text_len = 5 + label_extra + (show_meter ? 11 : 0) + (int)str_percent.size() + (not eff_time.empty() ? (int)eff_time.size() + 1 : 0) + (not str_watts.empty() ? (int)str_watts.size() + 1 : 0);
++				const int update_len = (int)to_string(Config::getI("update_ms")).size() + 2;
++				const int current_len = bat_text_len;
++				const int current_pos = Term::width - update_len - 8 - bat_text_len - 2;
+ 
+ 				if ((bat_pos != current_pos or bat_len != current_len) and bat_pos > 0 and not redraw)
+-					out += Mv::to(y, bat_pos) + Fx::ub + Theme::c("cpu_box") + Symbols::h_line * (bat_len + 4);
++					out += Mv::to(y, bat_pos) + Fx::ub + Theme::c("cpu_box") + Symbols::h_line * (bat_len + 2);
+ 				bat_pos = current_pos;
+ 				bat_len = current_len;
+ 
+-				out += Mv::to(y, bat_pos) + title_left + Theme::c("title") + Fx::b + "BAT" + bat_symbol + ' ' + str_percent
+-					+ (Term::width >= 100 ? Fx::ub + ' ' + bat_meter(percent) + Fx::b : "")
+-					+ (not str_time.empty() ? ' ' + Theme::c("title") + str_time : "") + (not str_watts.empty() ? " " + Theme::c("title") + Fx::b + str_watts : "") + Fx::ub + title_right;
++				out += Mv::to(y, bat_pos) + title_left + Theme::c("title") + Fx::b + bat_label + bat_symbol + ' ' + str_percent
++					+ (show_meter ? Fx::ub + ' ' + bat_meter(percent) + Fx::b : "")
++					+ (not eff_time.empty() ? ' ' + Theme::c("title") + eff_time : "") + (not str_watts.empty() ? " " + Theme::c("title") + Fx::b + str_watts : "") + Fx::ub + title_right;
+ 			}
+ 		}
+ 		else if (bat_pos > 0) {
+diff --git a/src/linux/btop_collect.cpp b/src/linux/btop_collect.cpp
+index 64eaffe..c6daad4 100644
+--- a/src/linux/btop_collect.cpp
++++ b/src/linux/btop_collect.cpp
+@@ -892,6 +892,154 @@ namespace Cpu {
+ 			if (auto_sel.empty()) auto_sel = batteries.begin()->first;
+ 		}
+ 
++		//? Collect all Battery devices for combined dual/multi-battery Auto mode
++		vector<string> bat_names;
++		bat_names.reserve(batteries.size());
++		for (const auto& [name, bat] : batteries) {
++			if (bat.device_type == "Battery") bat_names.push_back(name);
++		}
++		std::sort(bat_names.begin(), bat_names.end());
++
++		auto read_bat_status = [](const battery& bat, int pct) -> string {
++			string st = str_to_lower(readfile(bat.base_dir / "status", "unknown"));
++			if (st == "unknown" and not bat.online.empty()) {
++				const auto online = readfile(bat.online, "0");
++				if (online == "1" and pct < 100) st = "charging";
++				else if (online == "1") st = "full";
++				else st = "discharging";
++			}
++			return st;
++		};
++
++		auto read_bat_watts = [](const battery& bat) -> float {
++			if (not bat.use_power) return -1.0F;
++			try {
++				if (not bat.power_now.empty()) {
++					return std::fabs(stof(readfile(bat.power_now, "-1")) / 1000000.0F);
++				}
++				if (not bat.voltage_now.empty() and not bat.current_now.empty()) {
++					return std::fabs(stof(readfile(bat.current_now, "-1")) / 1000000.0F * stof(readfile(bat.voltage_now, "1")) / 1000000.0F);
++				}
++			}
++			catch (const std::invalid_argument&) { }
++			catch (const std::out_of_range&) { }
++			return -1.0F;
++		};
++
++		if (battery_sel == "Auto" and bat_names.size() > 1) {
++			double total_energy_now = 0.0;
++			double total_energy_full = 0.0;
++			int cap_sum = 0;
++			int cap_count = 0;
++			float net_watts = 0.0F;
++			bool has_power = false;
++			bool any_charging = false;
++			bool any_discharging = false;
++			bool all_full = true;
++			vector<string> charging_names;
++			vector<string> discharging_names;
++
++			for (const auto& name : bat_names) {
++				const auto& bat = batteries.at(name);
++				int b_pct = -1;
++				double e_now = -1.0;
++				double e_full = -1.0;
++
++				try {
++					b_pct = stoi(readfile(bat.base_dir / "capacity", "-1"));
++				}
++				catch (const std::invalid_argument&) { }
++				catch (const std::out_of_range&) { }
++
++				if (bat.use_energy_or_charge) {
++					try {
++						if (not bat.energy_now.empty() and not bat.energy_full.empty()) {
++							e_now = stod(readfile(bat.energy_now, "-1"));
++							e_full = stod(readfile(bat.energy_full, "-1"));
++						}
++						else if (not bat.charge_now.empty() and not bat.charge_full.empty() and not bat.voltage_now.empty()) {
++							const double v_scale = stod(readfile(bat.voltage_now, "0")) / 1000000.0;
++							if (v_scale > 0.0) {
++								e_now = stod(readfile(bat.charge_now, "-1")) * v_scale;
++								e_full = stod(readfile(bat.charge_full, "-1")) * v_scale;
++							}
++						}
++					}
++					catch (const std::invalid_argument&) { }
++					catch (const std::out_of_range&) { }
++				}
++
++				if (e_now >= 0.0 and e_full > 0.0) {
++					total_energy_now += e_now;
++					total_energy_full += e_full;
++					if (b_pct < 0) b_pct = std::clamp(static_cast<int>(round(100.0 * e_now / e_full)), 0, 100);
++				}
++				if (b_pct >= 0) {
++					cap_sum += b_pct;
++					cap_count++;
++				}
++
++				const string b_status = read_bat_status(bat, std::max(0, b_pct));
++				const float b_watts = read_bat_watts(bat);
++				if (b_watts >= 0.0F) has_power = true;
++
++				if (b_status == "charging") {
++					any_charging = true;
++					all_full = false;
++					charging_names.push_back(name);
++					if (b_watts > 0.0F) net_watts += b_watts;
++				}
++				else if (b_status == "discharging") {
++					any_discharging = true;
++					all_full = false;
++					discharging_names.push_back(name);
++					if (b_watts > 0.0F) net_watts -= b_watts;
++				}
++				else if (b_status != "full") {
++					all_full = false;
++				}
++			}
++
++			int percent = -1;
++			if (total_energy_full > 0.0) {
++				percent = std::clamp(static_cast<int>(round(100.0 * total_energy_now / total_energy_full)), 0, 100);
++			}
++			else if (cap_count > 0) {
++				percent = std::clamp(static_cast<int>(round(static_cast<double>(cap_sum) / cap_count)), 0, 100);
++			}
++			if (percent < 0) {
++				has_battery = false;
++				return {0, 0, 0, ""};
++			}
++
++			string status = "unknown";
++			string label = "BAT";
++			if (any_charging and (not any_discharging or net_watts >= 0.0F)) {
++				status = "charging";
++				if (charging_names.size() == 1) label = charging_names.front();
++			}
++			else if (any_discharging) {
++				status = "discharging";
++				if (discharging_names.size() == 1) label = discharging_names.front();
++			}
++			else if (all_full) {
++				status = "full";
++			}
++
++			const float total_watts = (has_power ? std::fabs(net_watts) : -1.0F);
++			long seconds = -1;
++			if (total_watts > 0.01F and total_energy_full > 0.0) {
++				if (status == "discharging" and total_energy_now > 0.0) {
++					seconds = lround((total_energy_now / (total_watts * 1000000.0)) * 3600.0);
++				}
++				else if (status == "charging" and total_energy_full > total_energy_now) {
++					seconds = lround(((total_energy_full - total_energy_now) / (total_watts * 1000000.0)) * 3600.0);
++				}
++			}
++
++			return {percent, total_watts, seconds, status + ':' + label};
++		}
++
+ 		auto& b = (battery_sel != "Auto" and batteries.contains(battery_sel) ? batteries.at(battery_sel) : batteries.at(auto_sel));
+ 
+ 		int percent = -1;
+@@ -987,14 +1135,14 @@ namespace Cpu {
+ 		if (b.use_power) {
+ 			if (not b.power_now.empty()) {
+ 				try {
+-					watts = stof(readfile(b.power_now, "-1")) / 1000000.0F;
++					watts = std::fabs(stof(readfile(b.power_now, "-1")) / 1000000.0F);
+ 				}
+ 				catch (const std::invalid_argument&) { }
+ 				catch (const std::out_of_range&) { }
+ 			}
+ 			else if (not b.voltage_now.empty() and not b.current_now.empty()) {
+ 				try {
+-					watts = stof(readfile(b.current_now, "-1")) / 1000000.0F * stof(readfile(b.voltage_now, "1")) / 1000000.0F;
++					watts = std::fabs(stof(readfile(b.current_now, "-1")) / 1000000.0F * stof(readfile(b.voltage_now, "1")) / 1000000.0F);
+ 				}
+ 				catch (const std::invalid_argument&) { }
+ 				catch (const std::out_of_range&) { }

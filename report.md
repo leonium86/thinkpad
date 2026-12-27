@@ -4,6 +4,30 @@
 
 ---
 
+## 2026-12-28 (b) — Patch `btop` for ThinkPad Dual-Battery Combined Stats & Signed Wattage
+
+**Base commit:** `e644d19` (`main`)  
+**Issue reported:** On the ThinkPad T480 (`BAT0` internal + `BAT1` external), `btop` 1.4.7 displayed `BAT○ 73% 0.00W` even while the laptop was actively discharging `BAT1` (~9–22 W).
+
+### Root Cause
+- Upstream `btop` v1.4.7 `selected_battery = "Auto"` picks the first `type == "Battery"` entry from an `std::unordered_map` (`BAT0`, which was idle with `status=Not charging`, `power_now=0`, `73%`) and ignores `BAT1` (`Discharging`, `54–56%`, `9–22 W`).
+- Upstream `btop` also omits `+`/`-` signs on battery wattage and miscalculates top-bar width/spacing when `str_time` or the 10-block meter is shown on narrow terminals.
+
+### What Changed
+- **[`btop/patches/dual-battery.patch`](btop/patches/dual-battery.patch)** (against upstream `aristocratos/btop` `v1.4.7`):
+  - `src/linux/btop_collect.cpp`: When `selected_battery == "Auto"` and multiple `Battery` devices exist, sums `energy_now`/`energy_full` (converting `charge * voltage` to µWh when needed) for energy-weighted combined percentage, sums signed power (`+` charging / `-` discharging), computes combined time remaining, and tags `status` with the single active battery name (`discharging:BAT1` / `charging:BAT0`, falling back to `BAT` when multiple or none are active). Keeps `watts` as non-negative magnitude (preserving `-1` sentinel for unavailable). Single-battery / explicit `selected_battery` modes still work and preserve signs.
+  - `src/btop_draw.cpp`: Parses `state:label` from `status`, prefixes wattage with `+` (charging) / `-` (discharging) when `> 0`, prints the active label (`BAT0`/`BAT1`/`BAT`), fixes the missing space accounting in `bat_text_len` + adds a crisp `┌─┐` spacer before `- 2000ms +`, and adjusts thresholds (hide time below `88` cols, hide 10-block meter below `112` cols, match clock truncation threshold).
+- **[`btop/build-btop.sh`](btop/build-btop.sh):** Reproducible user-space builder that clones `btop` `v1.4.7` into `${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-btop-build/`, applies `dual-battery.patch`, builds with `make -j$(nproc)` (zero `sudo`), and installs to `~/.local/bin/btop` (which precedes `/usr/bin/btop` in both Fish and `systemd --user` `PATH` for `Ctrl+Shift+Esc`).
+- **[`install.sh`](install.sh) & [`README.md`](README.md):** Wired `btop/build-btop.sh` into `install.sh` (non-fatal fallback to distro `btop`) and updated documentation.
+
+### Verification
+- Built cleanly with `g++ 16.2.1` (`-std=c++23 -Wall -Wextra -pedantic`, zero errors/warnings) and installed to `~/.local/bin/btop` (`btop 1.4.7+6e39144`).
+- `which -a btop` in Fish resolves `~/.local/bin/btop` first; `systemctl --user show-environment` confirms `/home/leo/.local/bin` precedes `/usr/bin`.
+- Verified rendered top bar in a real PTY across `80x28`, `96x28`, `100x28`, and `120x28` — zero overlap, crisp `┌─┐` divider, live sysfs match (`BAT1▼ 59% 01:35 -21.87W`).
+- `bash -n install.sh btop/build-btop.sh` and `./btop/build-btop.sh --dry-run` passed.
+
+---
+
 ## 2026-12-28 — Make OpenCode `PATH` Entry Portable in `fish/config.fish`
 
 **Base commit:** `359f6be` (`main`)  
