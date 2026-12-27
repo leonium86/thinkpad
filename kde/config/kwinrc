@@ -3,18 +3,11 @@ Id_1=0129f28d-5dba-44dd-b7d8-f4386450bff6
 Number=1
 Rows=1
 
-[Effect-activeglow]
-BorderWidth=2
-CornerRadius=8
-GlowOpacity=0.55
-GlowRadius=14
-
 [Effect-diminactive]
 Strength=50
 
 [Plugins]
 diminactiveEnabled=false
-kwin_active_glowEnabled=true
 kwin_gesturesEnabled=true
 minimizeallEnabled=true
 win11-window-shortcutsEnabled=true

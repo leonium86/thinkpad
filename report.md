@@ -4,6 +4,36 @@
 
 ---
 
+## 2026-12-27 (j) — Remove Active-Window Border Glow (`kwin_active_glow` & Breeze Shadow Glow)
+
+**Base commit:** `4290c08` (`main`)  
+**Why:** After repeated visual issues with `kwin_active_glow` (0-vertex draw, `0.9x` fractional-scale double Y-flip, unflipped `glScissor` clipping, clipped outer glow, and `xwaylandvideobridge` ghost border), the user requested removing the border glow entirely.
+
+### What Changed
+- **Deleted plugin & build output:** Removed `kde/kwin-effects/active-glow/` (and empty `kde/kwin-effects/` parent directory) and removed `kde/kwin-effects/active-glow/build/` from [`.gitignore`](.gitignore).
+- **Cleaned repo configs & scripts:**
+  - [`kde/config/kwinrc`](kde/config/kwinrc): removed `[Effect-activeglow]` and `[Plugins] kwin_active_glowEnabled=true` (kept `diminactiveEnabled=false` and `window-gapsEnabled=true`).
+  - [`kde/setup-kde.sh`](kde/setup-kde.sh): removed `ACTIVE_GLOW_SRC`, `install_active_glow()`, its call site, and `[Effect-activeglow]` from managed `kwinrc` merge sections.
+  - [`themes/apply-theme.sh`](themes/apply-theme.sh): removed `kwinrc [Effect-activeglow]` syncing and Breeze shadow glow overrides (`ShadowColor`, `ShadowSize=ShadowLarge`, `ShadowStrength=180`), keeping `OutlineEnabled=true`, `RoundedCorners=true`, and `frameContrast=0.38`.
+  - [`kde/README.md`](kde/README.md) & [`themes/README.md`](themes/README.md): removed `kwin-effects/active-glow` and border/shadow glow documentation.
+- **Live cleanup:**
+  - Deleted `[Effect-activeglow]` keys and `kwin_active_glowEnabled` from `~/.config/kwinrc`, and `ShadowColor`/`ShadowSize`/`ShadowStrength` from `~/.config/breezerc`.
+  - Unloaded `kwin_active_glow` live via `org.kde.kwin.Effects.unloadEffect` and called `org.kde.KWin.reconfigure`.
+  - Removed `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so` via `pkexec rm -f`.
+
+### Verification
+- `bash -n kde/setup-kde.sh themes/apply-theme.sh` passed.
+- `git grep -iE 'active[-_]?glow|kwin-effects' -- ':!report.md'` returned no matches.
+- Live KWin state: `isEffectLoaded kwin_active_glow` → `(false,)`; `isScriptLoaded window-gaps` → `(true,)`; `hololive-tray-tint.service` → `active`.
+- `/usr/lib64/qt6/plugins/kwin/effects/plugins/kwin_active_glow.so` no longer exists.
+- `~/.config/breezerc` has only `OutlineEnabled=true` and `RoundedCorners=true`; `~/.config/kwinrc` has no `[Effect-activeglow]` or `kwin_active_glowEnabled`.
+
+### Notes / Gotchas
+- `diminactiveEnabled` remains `false` (re-enable if inactive-window dimming is ever desired again).
+- `window-gaps` and `hololive-tray-tint` were left untouched.
+
+---
+
 ## 2026-12-27 (i) — Fix `kwin_active_glow` Scissor Y-Flip, Clipped Outer Glow & `xwaylandvideobridge` Ghost Border
 
 **Base commit:** `a31463b` (`main`)  

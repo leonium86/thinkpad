@@ -23,7 +23,6 @@
 | `config/` | `kdeglobals`, `kwinrc`, `dolphinrc`, `plasmashellrc`, `kglobalshortcutsrc`, `kcminputrc`, `kscreenlockerrc`, `plasma-org.kde.plasma.desktop-appletsrc`, `powermanagementprofilesrc`, GTK 3/4, `xsettingsd.conf`, and `gtk-dconf.ini` |
 | `plasmoids/` | `AndromedaLauncher`, `org.kde.netspeedWidget`, and `org.kde.olib.thermalmonitor` |
 | `kwin-scripts/` | `win11-window-shortcuts` (smart `Meta+Up`/`Down`/`Shift+Down` snapping and `Meta+Ctrl+D`/`F4` virtual desktops) and `window-gaps` (`8 px` uniform gaps around quick-tiled / snapped windows) |
-| `kwin-effects/` | `active-glow` (KWin 6 OpenGL C++ effect drawing a theme-colored rounded border & soft outer glow around the active window on both SSD & CSD windows; built by `setup-kde.sh`, requires `sudo` to install into `/usr/lib64/qt6/plugins/kwin/effects/plugins/`) |
 | `tray-tint/` | `hololive-tray-tint.py` + `hololive-tray-tint.service` (user systemd proxy that re-tints monochrome third-party StatusNotifierItem tray icons like Discord, Slack, Spotify, Steam, etc. to the active theme's `PRIMARY` color while keeping colorful unread badges and forwarding `Activate` + `dbusmenu`) |
 | `inputactions/` | Portable Windows 11-style touchpad gestures (`config.yaml` + state-aware `win11-vertical-swipe` helper installed to `~/.config/inputactions/` and `~/.local/bin/`) |
 | `applications/` | `btop.desktop` (`Ctrl+Shift+Esc`) and `kitty.desktop` (`Ctrl+Alt+T`) overrides with `X-KDE-Shortcuts` so KGlobalAccel registers both launchers |
@@ -32,7 +31,7 @@
 ## Notable Preferences
 
 - **Appearance:** Breeze Dark Look & Feel, `AnimationDurationFactor=0`, Kitty as default terminal (`TerminalApplication=kitty`), matching dark GTK/`dconf` settings.
-- **Window behavior:** `FocusFollowsMouse` (800 ms delay), `FocusStealingPreventionLevel=2`, active-window border glow (`kwin_active_glow` + Breeze `ShadowColor`/`ShadowLarge`/`ShadowStrength=180`, replacing `diminactive`), and `8 px` gaps around quick-tiled & custom-tiled windows (`window-gaps` + `[Tiling] padding=8`).
+- **Window behavior:** `FocusFollowsMouse` (800 ms delay), `FocusStealingPreventionLevel=2`, `diminactive` disabled, and `8 px` gaps around quick-tiled & custom-tiled windows (`window-gaps` + `[Tiling] padding=8`).
 - **Panel & input:** Opaque always-visible floating bottom panel (thickness 30) with launcher/network/thermal widgets; Dolphin menubar hidden; `Ctrl+Alt+T` opens Kitty; touchpad natural scroll, tap-to-click, & acceleration (`1.000`) applied **in-place** so device-specific hardware IDs remain portable.
 
 ## Windows 11 Shortcut Parity

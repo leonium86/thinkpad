@@ -4,4 +4,3 @@ __pycache__/
 *.pyc
 thinkpad/fancontrol/plasma/qml_plugin/build/
 thinkpad/fancontrol/dist/
-kde/kwin-effects/active-glow/build/
