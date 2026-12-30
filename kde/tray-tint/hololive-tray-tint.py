@@ -107,6 +107,102 @@ def hex_to_rgb(h: str) -> tuple[int, int, int]:
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
+_MISSING = object()
+
+
+def load_icon_file_argb32(path: Path) -> list[tuple[int, int, bytes]]:
+    """Load an icon image file into a single (w, h, ARGB32 bytes) pixmap tuple."""
+    if not path.is_file():
+        return []
+    # Prefer Pillow for raster formats (PNG, etc.)
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            rgba = im.convert("RGBA")
+            w, h = rgba.size
+            raw = rgba.tobytes()
+        argb = bytearray(len(raw))
+        argb[0::4] = raw[3::4]
+        argb[1::4] = raw[0::4]
+        argb[2::4] = raw[1::4]
+        argb[3::4] = raw[2::4]
+        return [(w, h, bytes(argb))]
+    except Exception:
+        pass
+    # Fallback to GdkPixbuf (supports SVG as well as raster formats)
+    try:
+        import gi
+
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import GdkPixbuf
+
+        pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 48, 48, True)
+        if not pb.get_has_alpha():
+            pb = pb.add_alpha(False, 0, 0, 0)
+        w, h = pb.get_width(), pb.get_height()
+        rowstride = pb.get_rowstride()
+        raw = pb.get_pixels()
+        argb = bytearray(w * h * 4)
+        for y in range(h):
+            src_row = y * rowstride
+            dst_row = y * w * 4
+            argb[dst_row : dst_row + w * 4 : 4] = raw[src_row + 3 : src_row + w * 4 : 4]
+            argb[dst_row + 1 : dst_row + w * 4 : 4] = raw[src_row : src_row + w * 4 : 4]
+            argb[dst_row + 2 : dst_row + w * 4 : 4] = raw[src_row + 1 : src_row + w * 4 : 4]
+            argb[dst_row + 3 : dst_row + w * 4 : 4] = raw[src_row + 2 : src_row + w * 4 : 4]
+        return [(w, h, bytes(argb))]
+    except Exception:
+        return []
+
+
+def resolve_icon_name_pixmaps(icon_name: str, icon_theme_path: str) -> list[tuple[int, int, bytes]]:
+    """Resolve an SNI IconName + IconThemePath (e.g. Steam's steam_tray_mono) to ARGB32 pixmaps."""
+    name = icon_name.strip()
+    if not name or name.endswith("-symbolic"):
+        return []
+    p = Path(name)
+    if p.is_absolute():
+        return load_icon_file_argb32(p)
+    base_dir = Path(icon_theme_path.strip()) if icon_theme_path.strip() else None
+    if base_dir is None or not base_dir.is_dir():
+        return []
+    exts = (".png", ".svg", ".xpm")
+    candidates: list[Path] = []
+    for ext in exts:
+        candidates.append(base_dir / f"{name}{ext}")
+    for sub in ("48x48/status", "32x32/status", "24x24/status", "scalable/status", "apps"):
+        for ext in exts:
+            candidates.append(base_dir / sub / f"{name}{ext}")
+    for cand in candidates:
+        if cand.is_file():
+            pixmaps = load_icon_file_argb32(cand)
+            if pixmaps:
+                return pixmaps
+    return []
+
+
+def get_item_pixmaps(
+    props_iface: dbus.Interface,
+    pixmap_prop: str,
+    name_prop: str,
+    default: Any = _MISSING,
+) -> Any:
+    """Read SNI pixmaps from pixmap_prop, falling back to name_prop + IconThemePath."""
+    pm_val = safe_get_prop(props_iface, SNI_IFACE, pixmap_prop, _MISSING)
+    if pm_val is not _MISSING:
+        extracted = extract_pixmaps(pm_val)
+        if extracted:
+            return extracted
+    name_val = safe_get_prop(props_iface, SNI_IFACE, name_prop, _MISSING)
+    if name_val is not _MISSING and str(name_val).strip():
+        theme_path = str(safe_get_prop(props_iface, SNI_IFACE, "IconThemePath", "") or "")
+        resolved = resolve_icon_name_pixmaps(str(name_val), theme_path)
+        if resolved:
+            return resolved
+    return default
+
+
 def is_monochrome_icon(pixmaps: list[tuple[int, int, bytes]]) -> bool:
     """Return True if the icon has meaningful bright/neutral silhouette pixels."""
     if not pixmaps:
@@ -275,9 +371,6 @@ def parse_sni_service(service_str: str) -> tuple[str, str]:
         idx = service_str.index("/")
         return service_str[:idx], service_str[idx:]
     return service_str, "/StatusNotifierItem"
-
-
-_MISSING = object()
 
 
 def safe_get_prop(props_iface: dbus.Interface, iface: str, name: str, default: Any = None) -> Any:
@@ -507,9 +600,9 @@ class MirroredSNI(dbus.service.Object):
 
     def refresh_all_props(self) -> None:
         rp = self._remote_props()
-        raw_icon = extract_pixmaps(safe_get_prop(rp, SNI_IFACE, "IconPixmap", []))
-        raw_attn = extract_pixmaps(safe_get_prop(rp, SNI_IFACE, "AttentionIconPixmap", []))
-        raw_ovl = extract_pixmaps(safe_get_prop(rp, SNI_IFACE, "OverlayIconPixmap", []))
+        raw_icon = get_item_pixmaps(rp, "IconPixmap", "IconName", [])
+        raw_attn = get_item_pixmaps(rp, "AttentionIconPixmap", "AttentionIconName", [])
+        raw_ovl = get_item_pixmaps(rp, "OverlayIconPixmap", "OverlayIconName", [])
 
         tooltip_raw = safe_get_prop(rp, SNI_IFACE, "ToolTip", None)
         if tooltip_raw is None:
@@ -553,10 +646,9 @@ class MirroredSNI(dbus.service.Object):
 
     def _on_new_icon(self) -> None:
         try:
-            val = safe_get_prop(self._remote_props(), SNI_IFACE, "IconPixmap", _MISSING)
-            if val is _MISSING:
+            raw = get_item_pixmaps(self._remote_props(), "IconPixmap", "IconName", _MISSING)
+            if raw is _MISSING:
                 return
-            raw = extract_pixmaps(val)
             if raw:
                 self._props["IconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
                 self.NewIcon()
@@ -565,10 +657,9 @@ class MirroredSNI(dbus.service.Object):
 
     def _on_new_attention_icon(self) -> None:
         try:
-            val = safe_get_prop(self._remote_props(), SNI_IFACE, "AttentionIconPixmap", _MISSING)
-            if val is _MISSING:
+            raw = get_item_pixmaps(self._remote_props(), "AttentionIconPixmap", "AttentionIconName", _MISSING)
+            if raw is _MISSING:
                 return
-            raw = extract_pixmaps(val)
             self._props["AttentionIconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
             self.NewAttentionIcon()
         except Exception:
@@ -576,10 +667,9 @@ class MirroredSNI(dbus.service.Object):
 
     def _on_new_overlay_icon(self) -> None:
         try:
-            val = safe_get_prop(self._remote_props(), SNI_IFACE, "OverlayIconPixmap", _MISSING)
-            if val is _MISSING:
+            raw = get_item_pixmaps(self._remote_props(), "OverlayIconPixmap", "OverlayIconName", _MISSING)
+            if raw is _MISSING:
                 return
-            raw = extract_pixmaps(val)
             self._props["OverlayIconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
             self.NewOverlayIcon()
         except Exception:
@@ -769,7 +859,7 @@ class TrayTintDaemon:
             icon_name = str(safe_get_prop(rp, SNI_IFACE, "IconName", "") or "").strip()
             if icon_name.endswith("-symbolic"):
                 return False, "", "", ""
-            pixmaps = extract_pixmaps(safe_get_prop(rp, SNI_IFACE, "IconPixmap", []))
+            pixmaps = get_item_pixmaps(rp, "IconPixmap", "IconName", [])
             if not is_monochrome_icon(pixmaps):
                 return False, "", "", ""
             return True, bus_name, obj_path, orig_id

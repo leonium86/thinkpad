@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-12-31 (d) — Tint `IconName`+`IconThemePath` Tray Icons (Fixes White Steam Icon)
+
+**Base commit:** `5cc4de6` (`main`)  
+**Issue:** Steam's tray icon stayed white/grey next to the themed Discord icon on `pekora`.
+
+### Root Cause
+- Unlike Discord (which exports raw `IconPixmap` bytes), Steam registers `/org/ayatana/NotificationItem/steam` with `IconName='steam_tray_mono'` and `IconThemePath='/home/leo/.var/app/com.valvesoftware.Steam/.local/share/Steam/public'` and **no `IconPixmap` property**.
+- `hololive-tray-tint.py` only inspected `IconPixmap`, so `_should_mirror()` skipped Steam (and any similar Ayatana app).
+
+### Fix
+- Added `load_icon_file_argb32()` (Pillow with `GdkPixbuf` fallback for SVG/raster), `resolve_icon_name_pixmaps()`, and `get_item_pixmaps()` in [`kde/tray-tint/hololive-tray-tint.py`](kde/tray-tint/hololive-tray-tint.py).
+- Updated `_should_mirror()`, `refresh_all_props()`, `_on_new_icon()`, `_on_new_attention_icon()`, and `_on_new_overlay_icon()` to fall back to `IconName`/`AttentionIconName`/`OverlayIconName` + `IconThemePath` when `IconPixmap` is absent.
+
+### Verification
+- Verified `steam_tray_mono.png` (`48×48 RGBA`, `100.0%` neutral bright opaque pixels) and Steam dbusmenu (`rev=242, children=16`).
+- Deployed to `~/.local/bin/hololive-tray-tint`, restarted `hololive-tray-tint.service`, and confirmed both `discord_status_icon_1` and `steam` are mirrored to `#ff7a1a` with zero errors.
+- Ran `bash .agents/skills/thinkpad-verify/scripts/check.sh` — all checks passed.
+
+---
+
 ## 2026-12-31 (c) — Archive `report.md`, Add Machine Facts & Track Global Gemini Config
 
 **Base commit:** `d22167c` (`main`)  
