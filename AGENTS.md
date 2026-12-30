@@ -2,7 +2,7 @@
 
 ## Completion Workflow (Always)
 - After finishing any change to this repo, **always**:
-  1. Add a new dated entry at the **top** of `report.md` covering what changed, why, root cause (if a bug), how it was verified, and any gotchas.
+  1. Add a new dated entry at the **top** of `report.md` covering what changed, why, root cause (if a bug), how it was verified, and any gotchas (archive older entries verbatim to `report-archive.md` when `report.md` grows past ~300 lines).
   2. Stage only the task's files, commit with a concise descriptive message, and `git push origin main`.
 - If `git config user.name` / `user.email` is unset (e.g., `~/.gitconfig.local` not configured yet), commit with:
   `-c user.name="leonium86" -c user.email="leonium86@users.noreply.github.com"`.
@@ -18,3 +18,8 @@
 - On Plasma 6.8.4, Breeze outline strength is `kdeglobals [KDE] frameContrast` (not `OutlineIntensity`).
 - Never edit `~/.config/plasma-org.kde.plasma.desktop-appletsrc` while `plasmashell` is running; use `org.kde.PlasmaShell.evaluateScript` + `reloadConfig()` for live widget updates.
 - Plasma 6.8.4 compiles `Osd.qml` into `libplasmashell_osd.so`; user-space look-and-feel overrides do not intercept it, and scripts must not emit fake popups as a workaround.
+
+## Machine & Deployment Facts
+- Hardware/OS: ThinkPad T480 (dual-battery `BAT0`/`BAT1`, Intel UHD 620 `KBL GT2`), Fedora, KDE Plasma 6.8.4.
+- No passwordless `sudo`: do not attempt `sudo` commands directly; print privileged commands for the user to run.
+- `kde/tray-tint/hololive-tray-tint.py` is copied (not symlinked) to `~/.local/bin/hololive-tray-tint`; re-copy and run `systemctl --user restart hololive-tray-tint.service` after editing.

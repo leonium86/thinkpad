@@ -277,6 +277,9 @@ link_configs() {
     link_file "$DOTFILES_DIR/tmux/tmux.conf"               "$HOME/.config/tmux/tmux.conf"
     link_file "$DOTFILES_DIR/yazi/yazi.toml"               "$HOME/.config/yazi/yazi.toml"
     link_file "$DOTFILES_DIR/gh/config.yml"                "$HOME/.config/gh/config.yml"
+    link_file "$DOTFILES_DIR/gemini/AGENTS.md"             "$HOME/.gemini/config/AGENTS.md"
+    link_file "$DOTFILES_DIR/gemini/skills/resume-task"    "$HOME/.gemini/config/skills/resume-task"
+    link_file "$DOTFILES_DIR/gemini/skills/steam-flatpak-triage" "$HOME/.gemini/config/skills/steam-flatpak-triage"
 }
 
 # -----------------------------------------------------------------------------
