@@ -4,6 +4,24 @@
 
 ---
 
+## 2026-12-31 (b) — Add `thinkpad-verify` Workspace Skill
+
+**Base commit:** `240c5ca` (`main`)  
+**What changed:** Added [`.agents/skills/thinkpad-verify/SKILL.md`](.agents/skills/thinkpad-verify/SKILL.md) and [`scripts/check.sh`](.agents/skills/thinkpad-verify/scripts/check.sh).
+
+### Why
+- Replaces repeated multi-command verification runs with a single compact script covering syntax (`bash -n`, `py_compile`, `fish -n`), `thinkpad/fancontrol` unit tests, Hololive palette key/hex/contrast/hue invariants, `kde/setup-kde.sh --dry-run`, live `hololive-tray-tint.service` / `thinkpad-fanctl` status, and system `fancontrol` deploy drift.
+- Uses Antigravity progressive disclosure so it adds minimal token overhead when unrelated to `~/thinkpad`.
+
+### Verification
+- Ran `bash .agents/skills/thinkpad-verify/scripts/check.sh` — passed (`bash/python/fish` syntax OK, `fancontrol` tests OK, 8 palettes OK with min hue sep `26.5°`, `hololive-tray-tint: active`, `active-theme: pekora`, `Mode: auto`, and accurately flagged pending root deploy for `daemon.py`/`sensors.py`).
+
+### Companion Machine-Local Skills (outside repo)
+- `~/.gemini/config/skills/resume-task/` (`SKILL.md` + `scripts/resume.py`): single-command compact recovery of the previous conversation, interrupted task logs, and `~/thinkpad` git state.
+- `~/.gemini/config/skills/steam-flatpak-triage/SKILL.md`: exact Flatpak Steam paths, backup rules, `~/Games` override, and `GE-Proton (Flatpak)` notes.
+
+---
+
 ## 2026-12-31 — Repo Audit Fixes: `setup-kde.sh`, `hololive-tray-tint`, `fancontrol`, `apply-theme.sh`, `btop`, Palettes & Docs
 
 **Base commit:** `4b1a316` (`main`)  
