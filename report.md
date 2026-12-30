@@ -4,6 +4,58 @@
 
 ---
 
+## 2026-12-31 — Repo Audit Fixes: `setup-kde.sh`, `hololive-tray-tint`, `fancontrol`, `apply-theme.sh`, `btop`, Palettes & Docs
+
+**Base commit:** `4b1a316` (`main`)  
+**Scope:** Resolved every bug and improvement surfaced by the full repository/live-state scan (except Google Drive `rclone`, deferred by user; fan returned to EC `auto` by user prior to fixes).
+
+### Changes & Root Causes
+1. **`kde/setup-kde.sh` (`--save` bug, service restart, `[Xwayland]` drift, package name):**
+   - `do_save()` had a copy-paste bug: it called `install_file_if_changed` and `systemctl --user enable --now hololive-tray-tint.service` (mutating live files) instead of copying `~/.local/bin/hololive-tray-tint` and `~/.config/systemd/user/hololive-tray-tint.service` back into `kde/tray-tint/`. Fixed to snapshot live files into the repo.
+   - `do_install()` now tracks whether the `hololive-tray-tint` script or unit file changed and restarts `hololive-tray-tint.service` when already active (`enable --now` alone is a no-op).
+   - Removed `[Xwayland]` from `managed_sections` in `apply_kwin_settings()` so live per-display `Scale=0.9` isn't clobbered by repo `Scale=1`.
+   - Switched `gcc-g++` to canonical `gcc-c++` in `kde/setup-kde.sh` and `kde/README.md`.
+2. **`kde/tray-tint/hololive-tray-tint.py` (D-Bus introspection spam, transient failures, Plasma disabled-ID tracking, portability):**
+   - Passed `introspect=False` to all 7 `get_object()` calls to eliminate `ERROR:dbus.proxies:Introspect error ... ServiceUnknown` noise in `journalctl` when transient tray items exit.
+   - Removed dead `if False` ternary in `MirroredSNI.__init__()`.
+   - Added `_MISSING` sentinel in `_on_new_icon()`, `_on_new_attention_icon()`, and `_on_new_overlay_icon()` so transient `safe_get_prop` failures keep the existing cached pixmap instead of wiping it with `[]` (and `_on_new_icon()` skips emitting empty updates).
+   - Updated `plasma_get_disabled_ids()` to return `(set[str], bool)` using `ast.literal_eval()` (with quoted fallback regex) so IDs containing `'` parse safely and query failures are distinguishable from an empty list.
+   - Tracked `self._hidden_ids` and refreshed `self.orig_disabled` on `_sync_plasma_hidden()` and `shutdown()` so tray visibility changes made in Plasma settings while the proxy runs are preserved (and avoided redundant double `plasma_set_disabled_ids()` / temp state write in `shutdown()`).
+   - Added `DOTFILES_DIR` env override to `find_palettes_dir()`.
+3. **`thinkpad/fancontrol/` (`65535` RPM sentinel & deprecated GLib signal helper):**
+   - Filtered `INVALID_FAN_RPM_SENTINEL = 0xFFFF` in `sensors.py` (`read_fan_state()` and `read_thermals()`) and `daemon.py` so `thinkpad_acpi`'s invalid tach sentinel falls back to `hwmon_fan_rpm` / `0` instead of reporting `65535 RPM`.
+   - Switched `GLib.unix_signal_add` to `GLibUnix.signal_add` (with `GLib.unix_signal_add` fallback) to silence `PyGIDeprecationWarning`.
+   - Added `test_invalid_rpm_sentinel_ignored` in `thinkpad/fancontrol/tests/test_fancontrol.py`.
+4. **`themes/apply-theme.sh` (complete palette validation):**
+   - Extended `validate_palette()` to require and hex-validate `C0..C15` and `GRAD_ALT_A/B/C` (all referenced under `set -u` in `generate_configs()`).
+5. **`install.sh` (C++ build tools for patched `btop`):**
+   - Added `gcc-c++`/`make` (`dnf`/`zypper`), `gcc`/`make` (`pacman`), and `g++`/`make` (`apt`) to `install_packages()` so `btop/build-btop.sh` doesn't silently fall back to unpatched distro `btop` on fresh installs.
+6. **`btop/build-btop.sh` & `btop/patches/dual-battery.patch`:**
+   - Added incremental stamp tracking (`$XDG_STATE_HOME/dotfiles-btop-build.stamp` storing version, patch SHA-256, and binary SHA-256) with `--force` to skip unnecessary rebuilds; added `sha256sum` to required tool check.
+   - Increased narrow-width `clock_str` reservation at `Term::width >= 112` from `25` to `36` columns to fit a full dual-battery readout.
+7. **Palette contrast & hue polish (`themes/palettes/{calli,ina,kronii,suisei}.env`):**
+   - Nudged `calli` `DIM`/`C8` (`#59363c` → `#613d43`, `DIM/BG` `1.90` → `2.12`) and `ina` `DIM`/`C8` (`#4d3a6b` → `#533f73`, `DIM/BG` `1.97` → `2.15`) above `2.0`.
+   - Nudged `kronii` `PRIMARY`/`WARN`/`C3` (`#f5d042` → `#f5dc42`) and `suisei` `PRIMARY`/`C4`/`GRAD_B` (`#3b9eff` → `#3b94ff`) so minimum primary hue separation exceeds `25°` (`26.5°` between `kronii` and `pekora`).
+8. **`fish/config.fish` (portability):**
+   - Respected `DOTFILES_DIR` (defaulting to `$HOME/thinkpad`) in the interactive `theme` wrapper using `--inherit-variable _dotfiles_dir`.
+9. **`report.md` (compiled notes cleanup):**
+   - Removed stale `kwin_active_glow` / Breeze shadow glow reference and updated Git identity status (`~/.gitconfig.local` configured for `leonium86`).
+
+### Verification
+- Syntax checks: all `*.sh` (`bash -n`), `*.py` (`py_compile`), and `*.fish` (`fish -n`) passed.
+- Unit tests: `python3 -m unittest discover -s thinkpad/fancontrol/tests -v` — **10/10 OK**.
+- `themes/apply-theme.sh`: all 8 palettes pass `--dry-run`; `validate_palette()` rejects missing `C15` and `GRAD_ALT_C` (`rc=1`); contrast & hue invariants verified (`DIM/BG ≥ 2.07`, `FG/BG 15.81–16.65`, min hue separation `26.5°`).
+- `hololive-tray-tint.service`: installed to `~/.local/bin/hololive-tray-tint`, restarted cleanly, mirrored `discord_status_icon_1 -> #ff7a1a` with no errors; `plasma_get_disabled_ids` verified live (`({'discord_status_icon_1'}, True)`).
+- `btop/build-btop.sh`: rebuilt `btop v1.4.7` cleanly (29s), installed to `~/.local/bin/btop`, wrote stamp to `~/.local/state/dotfiles-btop-build.stamp`, and confirmed second run skips (`already up to date`).
+- `./kde/setup-kde.sh --dry-run` verified cleanly; `fish` interactive `theme` function and custom `DOTFILES_DIR` verified.
+- `thinkpad-fanctl status`: confirmed `Mode: auto` (standard ThinkPad EC auto control active).
+
+### Gotchas / Pending Root Deploy
+- **System `thinkpad_fancontrol` copy not yet redeployed** (no passwordless `sudo`): `/usr/local/lib/thinkpad-fancontrol/thinkpad_fancontrol/{daemon.py,sensors.py}` still hold the previous version. Run `sudo ./thinkpad/fancontrol/setup-fancontrol.sh` to deploy the `0xFFFF` sentinel filter and `GLibUnix.signal_add` fix to the running root daemon.
+- `drkonqi-coredump-pickup.service` (OS/KDE unit, outside this repo) has timed out across boots and was intentionally left alone.
+
+---
+
 ## 2026-12-28 (d) — Show `user@host` (`leo@feds`) in Starship Prompt
 
 **Base commit:** `6768ce2` (`main`)  
@@ -564,7 +616,7 @@
 ### Pending Manual Actions (User)
 - ~~**`lazygit`:**~~ Installed and verified (`0.68.0`, `/usr/bin/lazygit`, `rpm -V lazygit` clean).
 - **Google Drive (`rclone`):** Deferred by user; connect anytime with `rclone config create gdrive drive scope=drive`.
-- **Git identity:** `~/.gitconfig.local` not set on this machine yet — add `[user]` `name`/`email` locally when ready.
+- **Git identity:** ~~`~/.gitconfig.local` not set on this machine yet~~ — now configured locally for `leonium86`.
 
 ---
 
@@ -587,7 +639,7 @@
   - Emergency suspend: hold `Backspace + Space + Enter` for 2 seconds.
   - Validate anytime with `inputactions config issues`.
 - **Win11 shortcuts:** `Meta+Up`/`Down`/`Shift+Down` (`win11-window-shortcuts` KWin script), `Meta+Tab` Overview, `Meta+M` MinimizeAll, `Meta+Z` Tiles Editor, `Meta+Ctrl+D`/`F4` virtual desktops, `Meta+R` KRunner, `Meta+Shift+S` Spectacle snip (`Meta+Shift+R` region recording), `Ctrl+Alt+T` Kitty, `Ctrl+Shift+Esc` `btop++`.
-- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, active-window border glow (`kwin_active_glow` + Breeze shadow glow, replacing `diminactive`), `8 px` window gaps (`window-gaps` + `[Tiling] padding=8`), opaque always-visible floating bottom panel (thickness 30), Dolphin menubar hidden.
+- **Appearance & behavior:** Breeze Dark, `AnimationDurationFactor=0`, `FocusFollowsMouse` (800 ms), `FocusStealingPreventionLevel=2`, `diminactive` disabled, `8 px` window gaps (`window-gaps` + `[Tiling] padding=8`), opaque always-visible floating bottom panel (thickness 30), Dolphin menubar hidden.
 
 ### `gdrive/` — Credential-Free Google Drive Mount ([`gdrive/README.md`](gdrive/README.md))
 - Mounts `gdrive:` → `~/GoogleDrive` via `--vfs-cache-mode full` (5G max cache, 24h max age, 15s poll).

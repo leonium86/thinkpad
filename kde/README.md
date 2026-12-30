@@ -71,7 +71,7 @@ InputActions is **included automatically** with **`./install.sh`** and **`./kde/
 Manual Fedora install (if preferred):
 
 ```bash
-sudo dnf install git cmake extra-cmake-modules gcc-g++ qt6-qtbase-devel kwin-devel \
+sudo dnf install git cmake extra-cmake-modules gcc-c++ qt6-qtbase-devel kwin-devel \
   kf6-ki18n-devel kf6-kguiaddons-devel kf6-kcmutils-devel kf6-kconfigwidgets-devel \
   qt6-qtbase qt6-qtdeclarative-devel kf6-kguiaddons kf6-ki18n wayland-devel \
   yaml-cpp yaml-cpp-devel libepoxy-devel libevdev libevdev-devel libdrm-devel \

@@ -13,6 +13,7 @@ DEFAULT_HWMON_ROOT = Path("/sys/class/hwmon")
 
 MIN_PLAUSIBLE_TEMP_C = -20.0
 MAX_PLAUSIBLE_TEMP_C = 130.0
+INVALID_FAN_RPM_SENTINEL = 0xFFFF
 
 
 class FanControlError(RuntimeError):
@@ -98,7 +99,8 @@ class ThinkPadHardware:
                 status = value
             elif key == "speed":
                 try:
-                    speed_rpm = int(value)
+                    parsed = int(value)
+                    speed_rpm = parsed if 0 <= parsed < INVALID_FAN_RPM_SENTINEL else 0
                 except ValueError:
                     speed_rpm = 0
             elif key == "level":
@@ -161,7 +163,11 @@ class ThinkPadHardware:
             elif sensor_name.startswith("iwlwifi") and wifi_temp_c is None:
                 wifi_temp_c = self._read_temp_c(device_dir / "temp1_input")
             elif sensor_name == "thinkpad":
-                hwmon_fan_rpm = self._read_int(device_dir / "fan1_input")
+                raw_rpm = self._read_int(device_dir / "fan1_input")
+                if raw_rpm is not None and 0 <= raw_rpm < INVALID_FAN_RPM_SENTINEL:
+                    hwmon_fan_rpm = raw_rpm
+                else:
+                    hwmon_fan_rpm = None
 
         all_cpu = [t for t in ([package_temp_c] if package_temp_c is not None else []) + core_temps]
         cpu_temp_c = max(all_cpu) if all_cpu else None

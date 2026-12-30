@@ -130,9 +130,13 @@ if status is-interactive
 
     # Quick Hololive VTuber theme switcher (`theme` or `theme suisei`)
     # Uses a function (not an alias) so Fish reloads its own theme colors live.
-    if test -x "$HOME/thinkpad/themes/apply-theme.sh"
-        function theme --wraps="$HOME/thinkpad/themes/apply-theme.sh"
-            "$HOME/thinkpad/themes/apply-theme.sh" $argv
+    set -l _dotfiles_dir "$HOME/thinkpad"
+    if set -q DOTFILES_DIR; and test -n "$DOTFILES_DIR"
+        set _dotfiles_dir "$DOTFILES_DIR"
+    end
+    if test -x "$_dotfiles_dir/themes/apply-theme.sh"
+        function theme --wraps="$_dotfiles_dir/themes/apply-theme.sh" --inherit-variable _dotfiles_dir
+            "$_dotfiles_dir/themes/apply-theme.sh" $argv
             set -l rc $status
             if test $rc -eq 0; and not contains -- --list $argv; and not contains -- --dry-run $argv; and not contains -- -h $argv; and not contains -- --help $argv
                 test -f ~/.config/dotfiles-theme/theme.fish; and source ~/.config/dotfiles-theme/theme.fish

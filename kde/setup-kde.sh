@@ -195,7 +195,7 @@ apply_kwin_settings() {
 
     if $DRY_RUN; then
         log "Merging managed KWin settings into $dst..."
-        echo "  [dry-run] merge [Effect-diminactive], [Plugins], [Windows], [Xwayland] into $dst"
+        echo "  [dry-run] merge [Effect-diminactive], [Plugins], [Windows] into $dst"
         return
     fi
 
@@ -204,7 +204,7 @@ import sys, shutil
 from datetime import datetime
 
 dst_path, src_path = sys.argv[1], sys.argv[2]
-managed_sections = {"[Effect-diminactive]", "[Plugins]", "[Windows]", "[Xwayland]"}
+managed_sections = {"[Effect-diminactive]", "[Plugins]", "[Windows]"}
 
 def parse_ini(path):
     sections = {}
@@ -658,7 +658,7 @@ install_inputactions() {
     if $DO_PACKAGES; then
         if command -v dnf >/dev/null 2>&1; then
             run sudo dnf install -y \
-                git cmake extra-cmake-modules gcc-g++ qt6-qtbase-devel kwin-devel \
+                git cmake extra-cmake-modules gcc-c++ qt6-qtbase-devel kwin-devel \
                 kf6-ki18n-devel kf6-kguiaddons-devel kf6-kcmutils-devel kf6-kconfigwidgets-devel \
                 qt6-qtbase qt6-qtdeclarative-devel kf6-kguiaddons kf6-ki18n wayland-devel \
                 yaml-cpp yaml-cpp-devel libepoxy-devel libevdev libevdev-devel libdrm-devel \
@@ -771,15 +771,28 @@ do_install() {
 
     if [ -d "$TRAY_TINT_SRC" ]; then
         log "Installing Hololive third-party tray icon tint proxy..."
+        local tray_tint_bin_changed=false
+        local tray_tint_svc_changed=false
         if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.py" ]; then
+            if ! { [ -f "$TRAY_TINT_BIN_DEST" ] && cmp -s "$TRAY_TINT_SRC/hololive-tray-tint.py" "$TRAY_TINT_BIN_DEST"; }; then
+                tray_tint_bin_changed=true
+            fi
             install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.py" "$TRAY_TINT_BIN_DEST"
             run chmod +x "$TRAY_TINT_BIN_DEST"
         fi
         if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.service" ]; then
+            if ! { [ -f "$TRAY_TINT_SVC_DEST" ] && cmp -s "$TRAY_TINT_SRC/hololive-tray-tint.service" "$TRAY_TINT_SVC_DEST"; }; then
+                tray_tint_svc_changed=true
+            fi
             install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.service" "$TRAY_TINT_SVC_DEST"
             if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
                 systemctl --user daemon-reload >/dev/null 2>&1 || true
                 systemctl --user enable --now hololive-tray-tint.service >/dev/null 2>&1 || true
+                if { $tray_tint_bin_changed || $tray_tint_svc_changed; } \
+                    && systemctl --user is-active --quiet hololive-tray-tint.service 2>/dev/null; then
+                    log "Restarting hololive-tray-tint.service to apply updates..."
+                    systemctl --user restart hololive-tray-tint.service >/dev/null 2>&1 || true
+                fi
             fi
         fi
     fi
@@ -969,18 +982,14 @@ do_save() {
         fi
     fi
 
-    if [ -d "$TRAY_TINT_SRC" ]; then
-        log "Installing Hololive third-party tray icon tint proxy..."
-        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.py" ]; then
-            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.py" "$TRAY_TINT_BIN_DEST"
-            run chmod +x "$TRAY_TINT_BIN_DEST"
+    if [ -f "$TRAY_TINT_BIN_DEST" ] || [ -f "$TRAY_TINT_SVC_DEST" ]; then
+        mkdir -p "$TRAY_TINT_SRC"
+        if [ -f "$TRAY_TINT_BIN_DEST" ]; then
+            cp "$TRAY_TINT_BIN_DEST" "$TRAY_TINT_SRC/hololive-tray-tint.py"
+            chmod +x "$TRAY_TINT_SRC/hololive-tray-tint.py"
         fi
-        if [ -f "$TRAY_TINT_SRC/hololive-tray-tint.service" ]; then
-            install_file_if_changed "$TRAY_TINT_SRC/hololive-tray-tint.service" "$TRAY_TINT_SVC_DEST"
-            if ! $DRY_RUN && command -v systemctl >/dev/null 2>&1; then
-                systemctl --user daemon-reload >/dev/null 2>&1 || true
-                systemctl --user enable --now hololive-tray-tint.service >/dev/null 2>&1 || true
-            fi
+        if [ -f "$TRAY_TINT_SVC_DEST" ]; then
+            cp "$TRAY_TINT_SVC_DEST" "$TRAY_TINT_SRC/hololive-tray-tint.service"
         fi
     fi
 

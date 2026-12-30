@@ -138,23 +138,23 @@ install_packages() {
 
     case "$pm" in
         dnf)
-            run sudo dnf install -y kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide rclone fuse3 tmux ripgrep fd-find jq git-delta || true
+            run sudo dnf install -y kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide rclone fuse3 tmux ripgrep fd-find jq git-delta gcc-c++ make || true
             for pkg in lazygit yazi; do
                 run sudo dnf install -y "$pkg" 2>/dev/null || true
             done
             ;;
         pacman)
-            run sudo pacman -Sy --needed --noconfirm kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide starship rclone fuse3 tmux ripgrep fd jq git-delta lazygit yazi
+            run sudo pacman -Sy --needed --noconfirm kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide starship rclone fuse3 tmux ripgrep fd jq git-delta lazygit yazi gcc make
             ;;
         apt)
             run sudo apt-get update
-            run sudo apt-get install -y kitty fish git curl unzip fontconfig bat btop fzf rclone fuse3 tmux ripgrep fd-find jq git-delta || true
+            run sudo apt-get install -y kitty fish git curl unzip fontconfig bat btop fzf rclone fuse3 tmux ripgrep fd-find jq git-delta g++ make || true
             for pkg in eza zoxide fastfetch lazygit yazi; do
                 run sudo apt-get install -y "$pkg" 2>/dev/null || true
             done
             ;;
         zypper)
-            run sudo zypper --non-interactive install kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide rclone fuse3 tmux ripgrep fd jq git-delta || true
+            run sudo zypper --non-interactive install kitty fish git curl unzip fontconfig bat btop fastfetch fzf eza zoxide rclone fuse3 tmux ripgrep fd jq git-delta gcc-c++ make || true
             for pkg in lazygit yazi; do
                 run sudo zypper --non-interactive install "$pkg" 2>/dev/null || true
             done

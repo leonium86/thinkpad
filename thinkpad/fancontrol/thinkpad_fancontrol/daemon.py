@@ -21,6 +21,10 @@ import dbus
 import dbus.mainloop.glib
 import dbus.service
 from gi.repository import GLib
+try:
+    from gi.repository import GLibUnix
+except ImportError:  # pragma: no cover
+    GLibUnix = None
 
 from .config import (
     DEFAULT_CONFIG_PATH,
@@ -40,7 +44,7 @@ from .polkit import (
     ACTION_SET_MODE,
     PolkitAuthorizer,
 )
-from .sensors import FanControlError, FanState, ThinkPadHardware
+from .sensors import INVALID_FAN_RPM_SENTINEL, FanControlError, FanState, ThinkPadHardware
 
 try:
     import systemd.daemon as _sd_daemon
@@ -262,7 +266,13 @@ class FanControlEngine:
                 self.last_error = str(exc)
                 LOG.warning("Fan write error: %s", exc)
 
-        rpm = fan_state.speed_rpm if fan_state.speed_rpm > 0 else (thermals.hwmon_fan_rpm or 0)
+        proc_rpm = fan_state.speed_rpm if 0 < fan_state.speed_rpm < INVALID_FAN_RPM_SENTINEL else 0
+        hw_rpm = (
+            thermals.hwmon_fan_rpm
+            if thermals.hwmon_fan_rpm is not None and 0 < thermals.hwmon_fan_rpm < INVALID_FAN_RPM_SENTINEL
+            else 0
+        )
+        rpm = proc_rpm or hw_rpm
         status = EngineStatus(
             mode=self.mode,
             effective_curve=self.effective_curve_name(),
@@ -610,9 +620,10 @@ def run_daemon(
         loop.quit()
         return False
 
-    GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, _shutdown)
-    GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGINT, _shutdown)
-    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGHUP, _on_sighup)
+    add_unix_signal = GLibUnix.signal_add if GLibUnix is not None else GLib.unix_signal_add
+    add_unix_signal(GLib.PRIORITY_HIGH, signal.SIGTERM, _shutdown)
+    add_unix_signal(GLib.PRIORITY_HIGH, signal.SIGINT, _shutdown)
+    add_unix_signal(GLib.PRIORITY_DEFAULT, signal.SIGHUP, _on_sighup)
 
     try:
         initial = engine.step()

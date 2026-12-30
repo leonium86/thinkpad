@@ -7,7 +7,7 @@ index fbc99c0..5362ac0 100644
  		}
  
 -		clock_str = uresize(clock_str, std::max(10, width - 66 - (Term::width >= 100 and Config::getB("show_battery") and Cpu::has_battery ? 22 : 0)));
-+		clock_str = uresize(clock_str, std::max(10, width - 66 - (Term::width >= 112 and Config::getB("show_battery") and Cpu::has_battery ? 25 : 0)));
++		clock_str = uresize(clock_str, std::max(10, width - 66 - (Term::width >= 112 and Config::getB("show_battery") and Cpu::has_battery ? 36 : 0)));
  		out.clear();
  
  		if (clock_str.size() != clock_len) {

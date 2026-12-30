@@ -182,6 +182,23 @@ class TestThinkPadFanControl(unittest.TestCase):
             self.assertTrue(status.emergency_active)
             self.assertEqual(status.target_level, "auto")
 
+    def test_invalid_rpm_sentinel_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            hw = _make_fake_thinkpad(root, fan_control="Y", fan_level="auto", rpm=65535)
+            # Valid hwmon RPM should be used when /proc/acpi/ibm/fan reports 65535
+            (root / "hwmon" / "hwmon7" / "fan1_input").write_text("3200\n", encoding="utf-8")
+            self.assertEqual(hw.read_fan_state().speed_rpm, 0)
+            self.assertEqual(hw.read_thermals().hwmon_fan_rpm, 3200)
+
+            engine = FanControlEngine(hw, DaemonConfig(), state_path=root / "state.json")
+            self.assertEqual(engine.step().fan_rpm, 3200)
+
+            # When both report 65535, RPM should normalize to 0
+            (root / "hwmon" / "hwmon7" / "fan1_input").write_text("65535\n", encoding="utf-8")
+            self.assertIsNone(hw.read_thermals().hwmon_fan_rpm)
+            self.assertEqual(engine.step().fan_rpm, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

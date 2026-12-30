@@ -15,6 +15,7 @@ Original mirrored item IDs are hidden from org.kde.plasma.systemtray via
 
 from __future__ import annotations
 
+import ast
 import colorsys
 import json
 import os
@@ -62,10 +63,14 @@ SKIP_IDS = {
 
 
 def find_palettes_dir() -> Path:
-    candidates = [
+    candidates: list[Path] = []
+    dotfiles_env = os.environ.get("DOTFILES_DIR", "").strip()
+    if dotfiles_env:
+        candidates.append(Path(dotfiles_env) / "themes" / "palettes")
+    candidates.extend([
         Path.home() / "thinkpad" / "themes" / "palettes",
         Path(__file__).resolve().parent.parent.parent / "themes" / "palettes",
-    ]
+    ])
     for c in candidates:
         if c.is_dir():
             return c
@@ -209,7 +214,8 @@ for (var i = 0; i < ps.length; i++) {{
         pass
 
 
-def plasma_get_disabled_ids() -> set[str]:
+def plasma_get_disabled_ids() -> tuple[set[str], bool]:
+    """Return (disabled_ids, ok) from PlasmaShell's systemtray config."""
     js = """
 var out = [];
 var ps = panels();
@@ -243,12 +249,25 @@ print(out.join(","));
             timeout=5,
             check=False,
         )
-        m = re.search(r"\('([^']*)',\)", res.stdout)
-        if m and m.group(1).strip():
-            return {s.strip() for s in m.group(1).split(",") if s.strip()}
+        if res.returncode != 0:
+            return set(), False
+        raw = res.stdout.strip()
+        if not raw:
+            return set(), False
+        val = ""
+        try:
+            parsed = ast.literal_eval(raw)
+            if isinstance(parsed, tuple) and parsed and isinstance(parsed[0], str):
+                val = parsed[0]
+        except (SyntaxError, ValueError):
+            m = re.search(r"""\((['"])(.*)\1,\)""", raw, re.DOTALL)
+            if m:
+                val = m.group(2)
+        if val.strip():
+            return {s.strip() for s in val.split(",") if s.strip()}, True
+        return set(), True
     except Exception:
-        pass
-    return set()
+        return set(), False
 
 
 def parse_sni_service(service_str: str) -> tuple[str, str]:
@@ -256,6 +275,9 @@ def parse_sni_service(service_str: str) -> tuple[str, str]:
         idx = service_str.index("/")
         return service_str[:idx], service_str[idx:]
     return service_str, "/StatusNotifierItem"
+
+
+_MISSING = object()
 
 
 def safe_get_prop(props_iface: dbus.Interface, iface: str, name: str, default: Any = None) -> Any:
@@ -298,11 +320,11 @@ class MenuProxy(dbus.service.Object):
         self._connect_signals()
 
     def _remote(self) -> dbus.Interface:
-        obj = self.remote_bus.get_object(self.remote_service, self.remote_menu_path)
+        obj = self.remote_bus.get_object(self.remote_service, self.remote_menu_path, introspect=False)
         return dbus.Interface(obj, MENU_IFACE)
 
     def _remote_props(self) -> dbus.Interface:
-        obj = self.remote_bus.get_object(self.remote_service, self.remote_menu_path)
+        obj = self.remote_bus.get_object(self.remote_service, self.remote_menu_path, introspect=False)
         return dbus.Interface(obj, PROPS_IFACE)
 
     def _connect_signals(self) -> None:
@@ -417,7 +439,7 @@ class MirroredSNI(dbus.service.Object):
         self.target_rgb = target_rgb
 
         # Dedicated connection so each mirror has its own unique D-Bus name
-        self.mirror_conn = dbus.bus.BusConnection.get_session_bus() if False else dbus.SessionBus(private=True)
+        self.mirror_conn = dbus.SessionBus(private=True)
         super().__init__(self.mirror_conn, "/StatusNotifierItem")
 
         self._menu_proxy: MenuProxy | None = None
@@ -430,17 +452,23 @@ class MirroredSNI(dbus.service.Object):
         self._connect_signals()
 
         # Register mirror with Plasma's StatusNotifierWatcher
-        watcher = self.mirror_conn.get_object(WATCHER_BUS, WATCHER_PATH)
+        watcher = self.mirror_conn.get_object(WATCHER_BUS, WATCHER_PATH, introspect=False)
         watcher.RegisterStatusNotifierItem(
             self.mirror_conn.get_unique_name(),
             dbus_interface=WATCHER_BUS,
         )
 
     def _remote_sni(self) -> dbus.Interface:
-        return dbus.Interface(self.shared_bus.get_object(self.remote_bus_name, self.remote_path), SNI_IFACE)
+        return dbus.Interface(
+            self.shared_bus.get_object(self.remote_bus_name, self.remote_path, introspect=False),
+            SNI_IFACE,
+        )
 
     def _remote_props(self) -> dbus.Interface:
-        return dbus.Interface(self.shared_bus.get_object(self.remote_bus_name, self.remote_path), PROPS_IFACE)
+        return dbus.Interface(
+            self.shared_bus.get_object(self.remote_bus_name, self.remote_path, introspect=False),
+            PROPS_IFACE,
+        )
 
     def _setup_menu_proxy(self) -> None:
         rp = self._remote_props()
@@ -525,15 +553,22 @@ class MirroredSNI(dbus.service.Object):
 
     def _on_new_icon(self) -> None:
         try:
-            raw = extract_pixmaps(safe_get_prop(self._remote_props(), SNI_IFACE, "IconPixmap", []))
-            self._props["IconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
-            self.NewIcon()
+            val = safe_get_prop(self._remote_props(), SNI_IFACE, "IconPixmap", _MISSING)
+            if val is _MISSING:
+                return
+            raw = extract_pixmaps(val)
+            if raw:
+                self._props["IconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
+                self.NewIcon()
         except Exception:
             pass
 
     def _on_new_attention_icon(self) -> None:
         try:
-            raw = extract_pixmaps(safe_get_prop(self._remote_props(), SNI_IFACE, "AttentionIconPixmap", []))
+            val = safe_get_prop(self._remote_props(), SNI_IFACE, "AttentionIconPixmap", _MISSING)
+            if val is _MISSING:
+                return
+            raw = extract_pixmaps(val)
             self._props["AttentionIconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
             self.NewAttentionIcon()
         except Exception:
@@ -541,7 +576,10 @@ class MirroredSNI(dbus.service.Object):
 
     def _on_new_overlay_icon(self) -> None:
         try:
-            raw = extract_pixmaps(safe_get_prop(self._remote_props(), SNI_IFACE, "OverlayIconPixmap", []))
+            val = safe_get_prop(self._remote_props(), SNI_IFACE, "OverlayIconPixmap", _MISSING)
+            if val is _MISSING:
+                return
+            raw = extract_pixmaps(val)
             self._props["OverlayIconPixmap"] = to_dbus_pixmaps(raw, self.target_rgb)
             self.NewOverlayIcon()
         except Exception:
@@ -664,6 +702,7 @@ class TrayTintDaemon:
         self.primary_hex = load_active_primary()
         self.target_rgb = hex_to_rgb(self.primary_hex)
         self.mirrors: dict[str, MirroredSNI] = {}
+        self._hidden_ids: set[str] = set()
         self.orig_disabled: set[str] = self._load_orig_disabled()
         self.loop = GLib.MainLoop()
 
@@ -688,13 +727,14 @@ class TrayTintDaemon:
         GLib.idle_add(self._scan_existing)
 
     def _load_orig_disabled(self) -> set[str]:
-        current = plasma_get_disabled_ids()
+        current, _ok = plasma_get_disabled_ids()
         previously_hidden: set[str] = set()
         if STATE_FILE.exists():
             try:
                 previously_hidden = set(json.loads(STATE_FILE.read_text(encoding="utf-8")))
             except Exception:
                 pass
+        self._hidden_ids = previously_hidden
         return current - previously_hidden
 
     def _save_hidden_state(self) -> None:
@@ -707,7 +747,11 @@ class TrayTintDaemon:
 
     def _sync_plasma_hidden(self) -> None:
         hidden_ids = {m.orig_id for m in self.mirrors.values()}
+        current, ok = plasma_get_disabled_ids()
+        if ok:
+            self.orig_disabled = current - self._hidden_ids
         plasma_set_disabled_ids(hidden_ids, self.orig_disabled)
+        self._hidden_ids = set(hidden_ids)
         self._save_hidden_state()
 
     def _should_mirror(self, service_key: str) -> tuple[bool, str, str, str]:
@@ -718,7 +762,7 @@ class TrayTintDaemon:
         if any(m.mirror_conn.get_unique_name() == bus_name for m in self.mirrors.values()):
             return False, "", "", ""
         try:
-            rp = dbus.Interface(self.bus.get_object(bus_name, obj_path), PROPS_IFACE)
+            rp = dbus.Interface(self.bus.get_object(bus_name, obj_path, introspect=False), PROPS_IFACE)
             orig_id = str(safe_get_prop(rp, SNI_IFACE, "Id", "")).strip()
             if not orig_id or orig_id in SKIP_IDS or orig_id.startswith(SKIP_ID_PREFIXES):
                 return False, "", "", ""
@@ -747,7 +791,7 @@ class TrayTintDaemon:
     def _scan_existing(self) -> bool:
         try:
             watcher_props = dbus.Interface(
-                self.bus.get_object(WATCHER_BUS, WATCHER_PATH),
+                self.bus.get_object(WATCHER_BUS, WATCHER_PATH, introspect=False),
                 PROPS_IFACE,
             )
             items = watcher_props.Get(WATCHER_BUS, "RegisteredStatusNotifierItems")
@@ -798,7 +842,11 @@ class TrayTintDaemon:
         for m in list(self.mirrors.values()):
             m.cleanup()
         self.mirrors.clear()
+        current, ok = plasma_get_disabled_ids()
+        if ok:
+            self.orig_disabled = current - self._hidden_ids
         plasma_set_disabled_ids(set(), self.orig_disabled)
+        self._hidden_ids = set()
         try:
             STATE_FILE.unlink(missing_ok=True)
         except OSError:
