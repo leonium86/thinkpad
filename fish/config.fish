@@ -149,7 +149,7 @@ if status is-interactive
     function sysup --inherit-variable _dotfiles_dir
         if type -q dnf
             echo "==> Updating system packages (dnf)..."
-            sudo dnf upgrade $argv
+            sudo dnf upgrade --refresh $argv
         else if type -q pacman
             echo "==> Updating system packages (pacman)..."
             sudo pacman -Syu $argv
@@ -174,7 +174,7 @@ if status is-interactive
         end
         if type -q dnf
             echo "==> Checking if reboot is required..."
-            dnf needs-restarting -r; or true
+            sudo dnf needs-restarting -C -r; or true
         end
     end
 
