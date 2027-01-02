@@ -71,8 +71,10 @@ run() {
 CONFIG_MAP=(
     "kdeglobals:.config/kdeglobals"
     "dolphinrc:.config/dolphinrc"
+    "klipperrc:.config/klipperrc"
     "plasmashellrc:.config/plasmashellrc"
     "powermanagementprofilesrc:.config/powermanagementprofilesrc"
+    "spectaclerc:.config/spectaclerc"
     "gtk-3.0-settings.ini:.config/gtk-3.0/settings.ini"
     "gtk-4.0-settings.ini:.config/gtk-4.0/settings.ini"
     "xsettingsd.conf:.config/xsettingsd/xsettingsd.conf"

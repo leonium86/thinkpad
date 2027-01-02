@@ -15,3 +15,4 @@ Or pick individual tweaks:
 - `--boot` — disable `NetworkManager-wait-online.service` (~5s faster boot on Wi-Fi laptops).
 - `--zram` — ZRAM-first sysctls (`swappiness=180`, `page-cluster=0`, `watermark_boost_factor=0`, `watermark_scale_factor=125`) in `/etc/sysctl.d/99-zram-tuning.conf`.
 - `--journald` — cap `systemd-journald` disk usage at `200M` (`50M` per file) in `/etc/systemd/journald.conf.d/size.conf`.
+- `--mac-rand` — enable Wi-Fi scan & per-SSID stable MAC randomization (`wifi.scan-rand-mac-address=yes`, `wifi.cloned-mac-address=stable-ssid`) in `/etc/NetworkManager/conf.d/10-mac-randomization.conf`.

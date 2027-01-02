@@ -4,6 +4,25 @@
 
 ---
 
+## 2027-01-02 (g) — Add `--mac-rand`, Track `spectaclerc`/`klipperrc`, Check Firmware & Remove `iwd`
+
+**Base commit:** `6f38a2c` (`main`)  
+**What changed:**
+- **NetworkManager MAC randomization ([`thinkpad/system-tweaks/setup-system-tweaks.sh`](thinkpad/system-tweaks/setup-system-tweaks.sh)):** Added `--mac-rand` (included in `--all`) writing `/etc/NetworkManager/conf.d/10-mac-randomization.conf` (`wifi.scan-rand-mac-address=yes`, `wifi.cloned-mac-address=stable-ssid`) and reloading NM config. Live on `wlp3s0` (`7a:b9:48:b0:f9:76` vs `permaddr 48:a4:72:97:c6:60`). Cleared hardcoded `connection.interface-name: wlp3s0` on both saved Wi-Fi profiles.
+- **KDE defaults ([`kde/config/spectaclerc`](kde/config/spectaclerc), [`kde/config/klipperrc`](kde/config/klipperrc), [`kde/setup-kde.sh`](kde/setup-kde.sh)):** Added persistent clipboard history (`KeepClipboardContents=true`, `MaxClipItems=50`, `IgnoreImages=false`) and Spectacle auto-save/copy defaults to `CONFIG_MAP` and `~/.config/`.
+- **Live host checks & cleanup (outside repo):** Installed `powertop 2.15`; ran `fwupdmgr get-updates` (EC, Intel ME, BIOS, and Thunderbolt are up to date; `UEFI dbx` `20260402` → `20260707` pending, High urgency, requires reboot); removed `iwd`/`libell` and `/etc/iwd/` per preference, leaving `wpa_supplicant` active.
+- Updated [`thinkpad/system-tweaks/README.md`](thinkpad/system-tweaks/README.md), [`thinkpad/README.md`](thinkpad/README.md), and [`README.md`](README.md).
+
+### Gotchas (`iwd` trial deferred)
+- Hardcoded `connection.interface-name: wlp3s0` on saved NetworkManager profiles blocked `iwd`'s `wlan0` from matching them, and stopping `iwd` tore down the `phy0` netdev (requiring `iw phy phy0 interface add wlp3s0 type managed`).
+- Retrying with `[DriverQuirks] DefaultInterface=iwlwifi`, `AddressRandomization=network`, and cleared `interface-name` preserved `wlp3s0`, but `iwd` logged `Could not register frame watch type 00d0: -114` and did not reconnect within 20 s (AP on channel 13). Rolled back to `wpa_supplicant` and uninstalled `iwd` to revisit later.
+
+### Verification
+- `bash -n`, `setup-system-tweaks.sh --all --dry-run`, and full `thinkpad-verify` (`check.sh`) all passed.
+- Verified `package iwd is not installed`, `/etc/iwd` absent, `wpa_supplicant` & `NetworkManager` active, and `wlp3s0` connected to `CHARIAS_L2.4G@SKYLINK_NETWORK` with randomized MAC.
+
+---
+
 ## 2027-01-02 (f) — Add `sysup` Helper, Firefox `user.js`, `system-tweaks/`, `journald` Cap & Quiet `drkonqi` Pickup
 
 **Base commit:** `ed1dd08` (`main`)  

@@ -7,6 +7,7 @@ set -euo pipefail
 #   --boot        Disable NetworkManager-wait-online.service (~5s faster laptop boot)
 #   --zram        Apply ZRAM-first vm sysctls (/etc/sysctl.d/99-zram-tuning.conf)
 #   --journald    Cap systemd-journald disk usage at 200M (/etc/systemd/journald.conf.d/size.conf)
+#   --mac-rand    Enable Wi-Fi scan & per-SSID stable MAC randomization in NetworkManager
 #   --all         Apply all of the above
 
 DO_MULTIMEDIA=false
@@ -14,6 +15,7 @@ DO_DOT=false
 DO_BOOT=false
 DO_ZRAM=false
 DO_JOURNALD=false
+DO_MAC_RAND=false
 DRY_RUN=false
 ANY_SELECTED=false
 
@@ -27,6 +29,7 @@ Apply reproducible Fedora / ThinkPad host tweaks. Pick one or more flags:
   --boot         Disable NetworkManager-wait-online.service
   --zram         Apply ZRAM-first sysctl tuning (/etc/sysctl.d/99-zram-tuning.conf)
   --journald     Cap journald disk usage at 200M (/etc/systemd/journald.conf.d/size.conf)
+  --mac-rand     Enable Wi-Fi scan & stable-ssid MAC randomization (/etc/NetworkManager/conf.d/10-mac-randomization.conf)
   --all          Run all tweaks above
   --dry-run      Preview actions without modifying the system or requiring root
   -h, --help     Show this help message
@@ -45,12 +48,14 @@ for arg in "$@"; do
         --boot)       DO_BOOT=true; ANY_SELECTED=true ;;
         --zram)       DO_ZRAM=true; ANY_SELECTED=true ;;
         --journald)   DO_JOURNALD=true; ANY_SELECTED=true ;;
+        --mac-rand)   DO_MAC_RAND=true; ANY_SELECTED=true ;;
         --all)
             DO_MULTIMEDIA=true
             DO_DOT=true
             DO_BOOT=true
             DO_ZRAM=true
             DO_JOURNALD=true
+            DO_MAC_RAND=true
             ANY_SELECTED=true
             ;;
         --dry-run)    DRY_RUN=true ;;
@@ -149,6 +154,20 @@ SystemMaxUse=200M
 SystemMaxFileSize=50M
 EOF
     run systemctl restart systemd-journald
+fi
+
+if $DO_MAC_RAND; then
+    echo "==> [mac-rand] Enabling Wi-Fi MAC randomization in NetworkManager..."
+    write_file_root /etc/NetworkManager/conf.d/10-mac-randomization.conf 0644 <<'EOF'
+[device]
+wifi.scan-rand-mac-address=yes
+
+[connection]
+wifi.cloned-mac-address=stable-ssid
+EOF
+    if command -v nmcli >/dev/null 2>&1; then
+        run nmcli general reload conf
+    fi
 fi
 
 echo "==> Done!"

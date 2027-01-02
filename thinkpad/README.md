@@ -14,7 +14,7 @@ See the module guide for standalone flags and details:
 - **[`fancontrol/`](fancontrol/README.md)** — safe systemd/D-Bus daemon (`thinkpad-fand`), CLI (`thinkpad-fanctl`), PolicyKit rules, unit tests, and Plasma 6 tray widget (`org.thinkpad.plasma.fan`). Defaults to firmware EC `auto` (zero writes until switched).
 - **[`hibernate/`](hibernate/README.md)** — opt-in Btrfs swapfile hibernation setup (`--keep-s3` default, `--suspend-then-hibernate`, `--replace-s3`, `--revert-sleep`) plus the `plasmalogin` polkit rule preventing accidental login-screen hibernation. *(Not run automatically by `install.sh`.)*
 - **[`power-profile-guard/`](power-profile-guard/README.md)** — opt-in `udev` + oneshot guard that switches `performance` (`throughput-performance`) back to `balanced` on AC unplug or battery boot.
-- **[`system-tweaks/`](system-tweaks/README.md)** — opt-in reproducible script for RPM Fusion HW video decode, strict DNS-over-TLS, faster boot (`wait-online`), ZRAM sysctls, and `journald` cap.
+- **[`system-tweaks/`](system-tweaks/README.md)** — opt-in reproducible script for RPM Fusion HW video decode, strict DNS-over-TLS, faster boot (`wait-online`), ZRAM sysctls, `journald` cap, and Wi-Fi MAC randomization.
 
 ## Quick Commands
 

@@ -73,7 +73,7 @@ thinkpad/
     ├── fancontrol/            # Safe fan control daemon, CLI & Plasma 6 tray widget
     ├── hibernate/             # Opt-in Btrfs swapfile hibernate setup & plasmalogin polkit rule
     ├── power-profile-guard/   # Opt-in AC-unplug guard dropping performance -> balanced on battery
-    └── system-tweaks/         # Opt-in Fedora host tweaks (RPM Fusion, DoT, boot, ZRAM, journald)
+    └── system-tweaks/         # Opt-in Fedora host tweaks (RPM Fusion, DoT, boot, ZRAM, journald, MAC rand)
 ```
 
 ---
