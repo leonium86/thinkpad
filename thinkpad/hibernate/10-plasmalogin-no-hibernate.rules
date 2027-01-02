@@ -1,0 +1,11 @@
+// Prevent the Plasma Login greeter (user "plasmalogin") from triggering
+// hibernation (and hide the Hibernate button on the login screen) while
+// keeping hibernation enabled for logged-in sessions and systemd-logind.
+polkit.addRule(function(action, subject) {
+    if (subject.user === "plasmalogin" &&
+        (action.id === "org.freedesktop.login1.hibernate" ||
+         action.id === "org.freedesktop.login1.hibernate-multiple-sessions" ||
+         action.id === "org.freedesktop.login1.hibernate-ignore-inhibit")) {
+        return polkit.Result.NO;
+    }
+});

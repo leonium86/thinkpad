@@ -67,7 +67,8 @@ thinkpad/
 ├── libreoffice/               # Microsoft 365 Dark theme, Office defaults & Drive fixes (see libreoffice/README.md)
 ├── kde/                       # KDE Plasma 6 preferences (see kde/README.md)
 └── thinkpad/                  # ThinkPad tooling (see thinkpad/README.md)
-    └── fancontrol/            # Safe fan control daemon, CLI & Plasma 6 tray widget
+    ├── fancontrol/            # Safe fan control daemon, CLI & Plasma 6 tray widget
+    └── hibernate/             # Opt-in Btrfs swapfile hibernate setup & plasmalogin polkit rule
 ```
 
 ---
@@ -100,4 +101,4 @@ All configs include inline `# Toggle:` comments for quick adjustments.
 - **[Google Drive (`gdrive/`)](gdrive/README.md)** — `rclone` mount (`~/GoogleDrive`), OAuth login, Nautilus/Dolphin bookmarks, and LibreOffice Drive notes. *(On by default; skip with `--no-gdrive`.)*
 - **[LibreOffice (`libreoffice/`)](libreoffice/README.md)** — custom `Microsoft 365 Dark` theme, Tabbed Ribbon, `.docx`/`.xlsx`/`.pptx` defaults, `Calibri` (`Carlito`), `Excel A1` syntax, and Drive lock/temp fixes. *(On by default; skip with `--no-libreoffice`.)*
 - **[KDE Plasma 6 (`kde/`)](kde/README.md)** — Breeze Dark look & feel, KWin tiling, Windows 11 shortcuts, InputActions gestures, custom plasmoids, wallpapers, and `--save` snapshotting. *(On by default; skip with `--no-kde`.)*
-- **[ThinkPad Tooling (`thinkpad/`)](thinkpad/README.md)** — safe fan control daemon/CLI/widget ([`fancontrol/`](thinkpad/fancontrol/README.md)). *(On by default; skip with `--no-fancontrol`.)*
+- **[ThinkPad Tooling (`thinkpad/`)](thinkpad/README.md)** — safe fan control daemon/CLI/widget ([`fancontrol/`](thinkpad/fancontrol/README.md)) and opt-in Btrfs hibernation setup ([`hibernate/`](thinkpad/hibernate/README.md)). *(Fan control on by default; skip with `--no-fancontrol`. Hibernation is opt-in.)*

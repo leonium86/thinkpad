@@ -4,6 +4,30 @@
 
 ---
 
+## 2027-01-02 — Track Opt-In Hibernate Setup, `plasmalogin` Polkit Fix & Extend `thinkpad-verify`
+
+**Base commit:** `ae03075` (`main`)  
+**What changed:**
+- Added [`thinkpad/hibernate/`](thinkpad/hibernate/) (opt-in; **not** auto-run by `install.sh`):
+  - [`setup-hibernate.sh`](thinkpad/hibernate/setup-hibernate.sh): reproducible Fedora Btrfs swapfile hibernation script (`/swap/swapfile`, `16g`, SELinux `swapfile_t`, `pri=0` preserving `/dev/zram0` at `pri=100`, dracut `resume` module, `grubby` `resume=`/`resume_offset=`, and `plasmalogin` polkit rule) supporting `--keep-s3` (default), `--suspend-then-hibernate [DUR]` (default `1h`), `--replace-s3`, `--revert-sleep`, `--size`, and non-root `--dry-run`.
+  - [`10-plasmalogin-no-hibernate.rules`](thinkpad/hibernate/10-plasmalogin-no-hibernate.rules): denies `org.freedesktop.login1.hibernate*` for user `plasmalogin` only so `plasma-login-greeter` hides/blocks Hibernate while logged-in desktop Hibernate and `systemctl hibernate` stay available.
+  - [`README.md`](thinkpad/hibernate/README.md): usage, PowerDevil note, and verification commands.
+- Updated [`thinkpad/README.md`](thinkpad/README.md) and [`README.md`](README.md) to document `thinkpad/hibernate/`.
+- Extended [`.agents/skills/thinkpad-verify/scripts/check.sh`](.agents/skills/thinkpad-verify/scripts/check.sh) and [`SKILL.md`](.agents/skills/thinkpad-verify/SKILL.md) to check `rclone-gdrive.service`, `btop` dual-battery patch stamp match (`version` + `patch_sha256` + `bin_sha256`), and live sleep/hibernate status (`HandleLidSwitch`, `CanHibernate`).
+
+### Why & Context
+- Earlier today, hibernation was configured on this laptop with lid/suspend mapped to hibernate, which surfaced a Plasma 6.8.4 `plasma-login-greeter` quirk triggering 3 unintended hibernations on first boot (fixed via `10-plasmalogin-no-hibernate.rules`).
+- Lid/suspend actions were then reverted to original S3 (`deep`) sleep (`~/.config/powerdevilrc` and `/etc/systemd/logind.conf.d/hibernate.conf` removed) while keeping `/swap/swapfile` and `CanHibernate=yes` intact.
+- Tracking the setup and polkit rule in `thinkpad/hibernate/` makes future reinstalls reproducible without altering default S3 sleep.
+- `rclone-gdrive.service` (`~/.config/rclone/rclone.conf`) is now configured and `active`, and the earlier pending `fancontrol` system deploy (`daemon.py`, `sensors.py`) is now in sync (`MATCH`).
+
+### Verification
+- `bash -n` passed on `thinkpad/hibernate/setup-hibernate.sh` and `.agents/skills/thinkpad-verify/scripts/check.sh`.
+- Verified `setup-hibernate.sh --dry-run` across default (`--keep-s3`), `--suspend-then-hibernate 2h`, `--replace-s3`, and `--revert-sleep` as non-root.
+- Ran `bash .agents/skills/thinkpad-verify/scripts/check.sh` — all checks passed (`hololive-tray-tint: active`, `rclone-gdrive: active`, `btop patch (v1.4.7): MATCH`, `sleep/hibernate: lid=suspend, CanHibernate=yes`, `fancontrol daemon.py/sensors.py: MATCH`).
+
+---
+
 ## 2026-12-31 (d) — Tint `IconName`+`IconThemePath` Tray Icons (Fixes White Steam Icon)
 
 **Base commit:** `5cc4de6` (`main`)  

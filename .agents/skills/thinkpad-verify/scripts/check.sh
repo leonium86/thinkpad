@@ -109,7 +109,32 @@ fi
 
 echo "=== LIVE SERVICES & DRIFT ==="
 printf "hololive-tray-tint: %s\n" "$(systemctl --user is-active hololive-tray-tint.service 2>/dev/null || echo inactive)"
+if [ -f "$HOME/.config/rclone/rclone.conf" ]; then
+    printf "rclone-gdrive: %s\n" "$(systemctl --user is-active rclone-gdrive.service 2>/dev/null || echo inactive)"
+else
+    echo "rclone-gdrive: not configured (no rclone.conf)"
+fi
 printf "active-theme: %s\n" "$(cat "$HOME/.config/dotfiles-theme/current" 2>/dev/null || echo unknown)"
+if [ -f "$HOME/.local/state/dotfiles-btop-build.stamp" ] && [ -x "$HOME/.local/bin/btop" ] && [ -f btop/patches/dual-battery.patch ]; then
+    btop_patch_sha="$(sha256sum btop/patches/dual-battery.patch | awk '{print $1}')"
+    btop_bin_sha="$(sha256sum "$HOME/.local/bin/btop" | awk '{print $1}')"
+    btop_ver="$(sed -n 's/^BTOP_VERSION="\([^"]*\)"/\1/p' btop/build-btop.sh)"
+    expected_stamp="version=${btop_ver}"$'\n'"patch_sha256=${btop_patch_sha}"$'\n'"bin_sha256=${btop_bin_sha}"
+    if [ "$(cat "$HOME/.local/state/dotfiles-btop-build.stamp")" = "$expected_stamp" ]; then
+        echo "btop patch ($btop_ver): MATCH"
+    else
+        echo "btop patch ($btop_ver): STALE (run ./btop/build-btop.sh)"
+    fi
+elif [ -x "$HOME/.local/bin/btop" ]; then
+    echo "btop patch: UNKNOWN (missing stamp)"
+else
+    echo "btop patch: not built"
+fi
+if command -v busctl >/dev/null 2>&1; then
+    can_hib="$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate 2>/dev/null | awk -F'"' '{print $2}' || echo unknown)"
+    lid_act="$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch 2>/dev/null | awk -F'"' '{print $2}' || echo unknown)"
+    printf "sleep/hibernate: lid=%s, CanHibernate=%s\n" "$lid_act" "$can_hib"
+fi
 if command -v thinkpad-fanctl >/dev/null 2>&1; then
     thinkpad-fanctl status 2>&1 | grep -E '^(Mode|Fan level|Status):' || true
 fi

@@ -19,7 +19,7 @@ What it checks:
 - `thinkpad/fancontrol` unit tests (`unittest discover`)
 - All `themes/palettes/*.env`: required keys, `#RRGGBB` format, `DIM/BG >= 2.0`, `FG/BG >= 12.0`, primary hue separation `>= 25°`
 - `kde/setup-kde.sh --dry-run` key summary
-- Live `hololive-tray-tint.service` active state, `thinkpad-fanctl status`, and whether `/usr/local/lib/thinkpad-fancontrol/thinkpad_fancontrol/{daemon.py,sensors.py}` matches repo
+- Live `hololive-tray-tint.service` and `rclone-gdrive.service` state, `btop` dual-battery patch stamp match, sleep/hibernate state (`HandleLidSwitch`, `CanHibernate`), `thinkpad-fanctl status`, and whether `/usr/local/lib/thinkpad-fancontrol/thinkpad_fancontrol/{daemon.py,sensors.py}` matches repo
 
 ## Notes
 
