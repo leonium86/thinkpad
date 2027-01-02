@@ -122,6 +122,15 @@ if [ -f themes/generate-palette-gallery.py ]; then
     python3 themes/generate-palette-gallery.py --check || FAIL=1
 fi
 
+echo "=== SECRET SCAN ==="
+SECRET_RE='(ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA|OPENSSH|EC|PGP|PRIVATE) KEY|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})'
+if git grep -nIE "$SECRET_RE" -- ':!.agents/skills/thinkpad-verify/scripts/check.sh'; then
+    echo "FAIL: potential secret detected in tracked files"
+    FAIL=1
+else
+    echo "OK (no secret patterns in tracked files)"
+fi
+
 if $CI_MODE; then
     echo "=== CI MODE: SKIPPING LIVE SYSTEM CHECKS ==="
     exit "$FAIL"

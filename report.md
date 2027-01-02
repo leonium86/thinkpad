@@ -4,6 +4,21 @@
 
 ---
 
+## 2027-01-02 (d) — Harden GitHub Repo, Actions Supply Chain & Secret Guards
+
+**Base commit:** `e59999f` (`main`)  
+**What changed:**
+- **Workflow hardening:** Pinned `actions/checkout` to immutable SHA `3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` with `persist-credentials: false`, set top-level `permissions: {}` with minimal job permissions in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/btop-patch-check.yml`](.github/workflows/btop-patch-check.yml), moved `${{ ... }}` step outputs into `env:` vars, and validated upstream `btop` tag format before `git clone`.
+- **Repo security files:** Added [`.github/CODEOWNERS`](.github/CODEOWNERS) (`* @leonium86`), [`.github/dependabot.yml`](.github/dependabot.yml) (weekly `github-actions` updates), [`SECURITY.md`](SECURITY.md) (private reporting & hygiene policy), expanded [`.gitignore`](.gitignore) for credential/key/override files (preserving `!themes/palettes/*.env`), and added secret-pattern scanning to [`.agents/skills/thinkpad-verify/scripts/check.sh`](.agents/skills/thinkpad-verify/scripts/check.sh) (+ [`SKILL.md`](.agents/skills/thinkpad-verify/SKILL.md)).
+- **Live GitHub settings (`leonium86/thinkpad`):** Enabled Dependabot vulnerability alerts, automated security fixes, and private vulnerability reporting; restricted Actions to GitHub-owned actions with `sha_pinning_required=true`; created active ruleset `protect-main` (`id=31069532`) blocking branch deletion and force-pushes (`non_fast_forward`) while preserving normal fast-forward pushes.
+
+### Verification
+- `yaml.safe_load` passed on `ci.yml`, `btop-patch-check.yml`, and `dependabot.yml`; `git check-ignore` confirmed `rclone.conf`/`.env`/`id_ed25519` are ignored while `themes/palettes/fauna.env` is not.
+- `check.sh --ci` and full `check.sh` passed including the new secret-pattern scan.
+- Note: `secret_scanning_non_provider_patterns` and `secret_scanning_validity_checks` remain `disabled` (unsupported on this plan); `secret_scanning` and `secret_scanning_push_protection` remain `enabled`. Commit signing (`commit.gpgsign`) was left unchanged.
+
+---
+
 ## 2027-01-02 (c) — Bump `btop` to `v1.4.8` & `actions/checkout` to `@v7`
 
 **Base commit:** `d9eb896` (`main`)  

@@ -4,3 +4,21 @@ __pycache__/
 *.pyc
 thinkpad/fancontrol/plasma/qml_plugin/build/
 thinkpad/fancontrol/dist/
+
+# Secrets, tokens & local machine overrides
+rclone.conf
+.env
+.env.*
+!themes/palettes/*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.gpg
+*.kdbx
+id_rsa*
+id_ed25519*
+credentials*.json
+tokens*.json
+.gitconfig.local
+hosts.yml
