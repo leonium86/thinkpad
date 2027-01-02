@@ -4,6 +4,21 @@
 
 ---
 
+## 2027-01-02 (c) — Bump `btop` to `v1.4.8` & `actions/checkout` to `@v7`
+
+**Base commit:** `d9eb896` (`main`)  
+**What changed:**
+- Updated `BTOP_VERSION` (and header comment) in [`btop/build-btop.sh`](btop/build-btop.sh) from `v1.4.7` to **`v1.4.8`** (upstream release includes thread deadlock/power-event stall fixes, deferred `SIGWINCH` handling, and theme-name loading).
+- Bumped `actions/checkout` from `@v4` (Node 20 deprecation notice) to **`@v7`** (`node24`) in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/btop-patch-check.yml`](.github/workflows/btop-patch-check.yml).
+
+### Verification
+- `git apply --check btop/patches/dual-battery.patch` passed cleanly on `aristocratos/btop` `v1.4.8`.
+- Built and installed `btop 1.4.8+cf1da59` to `~/.local/bin/btop` cleanly (`49s`, zero errors/warnings); second invocation skipped via build stamp (`already up to date`).
+- Verified `actions/checkout@v7` uses `node24` (`refs/tags/v7` exists).
+- Verified `check.sh` reports `btop patch (v1.4.8): MATCH` and all other checks pass.
+
+---
+
 ## 2027-01-02 (b) — Add GitHub Actions CI, Weekly `btop` Patch Check & Palette Gallery SVG
 
 **Base commit:** `00c0f7f` (`main`)  

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build & install patched btop (v1.4.7) into ~/.local/bin/btop with:
+# Build & install patched btop (v1.4.8) into ~/.local/bin/btop with:
 # - Combined dual-battery percentage & time remaining in Auto mode (e.g. BAT0 + BAT1)
 # - Active battery label (BAT0/BAT1 when a single battery is active, BAT otherwise)
 # - Signed total wattage (+X.XXW charging / -X.XXW discharging)
 # - Clean top-bar spacing across narrow and wide terminals
 
-BTOP_VERSION="v1.4.7"
+BTOP_VERSION="v1.4.8"
 BTOP_REPO="https://github.com/aristocratos/btop.git"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PATCH_FILE="$SCRIPT_DIR/patches/dual-battery.patch"
