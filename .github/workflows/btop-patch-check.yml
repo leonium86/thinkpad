@@ -1,0 +1,95 @@
+name: btop Patch Check
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read pinned btop version
+        id: pin
+        run: |
+          ver="$(sed -n 's/^BTOP_VERSION="\([^"]*\)"/\1/p' btop/build-btop.sh)"
+          echo "pinned=$ver" >> "$GITHUB_OUTPUT"
+          echo "Pinned btop version: $ver"
+
+      - name: Fetch latest aristocratos/btop release
+        id: upstream
+        run: |
+          latest="$(gh api repos/aristocratos/btop/releases/latest --jq .tag_name)"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "Latest upstream release: $latest"
+
+      - name: Check dual-battery.patch against pinned and latest tags
+        id: patch
+        run: |
+          pinned="${{ steps.pin.outputs.pinned }}"
+          latest="${{ steps.upstream.outputs.latest }}"
+
+          check_tag() {
+            local tag="$1"
+            local dir="/tmp/btop-${tag}"
+            rm -rf "$dir"
+            git clone --depth 1 --branch "$tag" https://github.com/aristocratos/btop.git "$dir" >/dev/null 2>&1
+            if git -C "$dir" apply --check "$GITHUB_WORKSPACE/btop/patches/dual-battery.patch" 2>/tmp/patch-err.txt; then
+              echo "ok"
+            else
+              echo "conflict"
+            fi
+          }
+
+          pinned_status="$(check_tag "$pinned")"
+          echo "pinned_status=$pinned_status" >> "$GITHUB_OUTPUT"
+
+          if [ "$latest" = "$pinned" ]; then
+            latest_status="$pinned_status"
+          else
+            latest_status="$(check_tag "$latest")"
+          fi
+          echo "latest_status=$latest_status" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### btop Dual-Battery Patch Check"
+            echo ""
+            echo "| Target | Version | Patch Status |"
+            echo "| :--- | :--- | :--- |"
+            echo "| Pinned | \`$pinned\` | \`$pinned_status\` |"
+            echo "| Latest upstream | \`$latest\` | \`$latest_status\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$pinned_status" != "ok" ]; then
+            echo "::error::dual-battery.patch no longer applies cleanly to pinned $pinned"
+            cat /tmp/patch-err.txt || true
+            exit 1
+          fi
+
+      - name: Open tracking issue if a new upstream release exists
+        if: github.event_name == 'schedule' && steps.upstream.outputs.latest != steps.pin.outputs.pinned
+        run: |
+          latest="${{ steps.upstream.outputs.latest }}"
+          pinned="${{ steps.pin.outputs.pinned }}"
+          status="${{ steps.patch.outputs.latest_status }}"
+          title="btop upstream release ${latest} available (patch: ${status})"
+          existing="$(gh issue list --state open --search "in:title \"btop upstream release ${latest}\"" --json number --jq 'length')"
+          if [ "$existing" -gt 0 ]; then
+            echo "Tracking issue for ${latest} already exists; skipping."
+            exit 0
+          fi
+          gh issue create \
+            --title "$title" \
+            --body "Upstream [aristocratos/btop](https://github.com/aristocratos/btop/releases/tag/${latest}) released **${latest}** (currently pinned to \`${pinned}\` in \`btop/build-btop.sh\`).
+
+          - \`git apply --check btop/patches/dual-battery.patch\` against \`${latest}\`: **${status}**"

@@ -4,6 +4,23 @@
 
 ---
 
+## 2027-01-02 (b) — Add GitHub Actions CI, Weekly `btop` Patch Check & Palette Gallery SVG
+
+**Base commit:** `00c0f7f` (`main`)  
+**What changed:**
+- Added [`--ci`](.agents/skills/thinkpad-verify/scripts/check.sh) mode to `thinkpad-verify` (skips live KDE/systemd/D-Bus checks while running syntax, `fancontrol` unit tests, palette invariants, and palette gallery drift check).
+- Added [`.github/workflows/ci.yml`](.github/workflows/ci.yml): runs on `push` to `main`, `pull_request`, and `workflow_dispatch`; installs `fish`, `python3-dbus`, and `python3-gi`, runs `check.sh --ci`, and verifies `--help`/`--list` flags across `install.sh`, `btop/build-btop.sh`, `thinkpad/hibernate/setup-hibernate.sh`, and `themes/apply-theme.sh`.
+- Added [`.github/workflows/btop-patch-check.yml`](.github/workflows/btop-patch-check.yml): runs weekly (`0 6 * * 1` UTC) and manually; checks `btop/patches/dual-battery.patch` against both pinned `BTOP_VERSION` and latest `aristocratos/btop` release, writes a summary table, and opens a single deduplicated tracking issue only on scheduled runs when a newer upstream release exists.
+- Added [`themes/generate-palette-gallery.py`](themes/generate-palette-gallery.py) (stdlib-only, supports `--check`) and generated [`themes/palette-gallery.svg`](themes/palette-gallery.svg) (8 dark-mode swatch cards with gradients, hex values, and `FG/BG` + `DIM/BG` contrast ratios).
+- Embedded the gallery and CI badge in [`README.md`](README.md) and [`themes/README.md`](themes/README.md); updated [`.agents/skills/thinkpad-verify/SKILL.md`](.agents/skills/thinkpad-verify/SKILL.md).
+
+### Verification
+- `py_compile` passed on `themes/generate-palette-gallery.py`; `palette-gallery.svg` validated as well-formed XML (`908×764`).
+- Both workflow files parsed cleanly via `yaml.safe_load`.
+- `check.sh --ci`, CLI `--help`/`--list` checks, and full live `check.sh` all passed.
+
+---
+
 ## 2027-01-02 — Track Opt-In Hibernate Setup, `plasmalogin` Polkit Fix & Extend `thinkpad-verify`
 
 **Base commit:** `ae03075` (`main`)  

@@ -19,6 +19,8 @@ Inside Fish, you can also run `theme` (or `theme calli`) as a shortcut.
 
 ## Available Themes
 
+![Hololive VTuber Dark Palettes](palette-gallery.svg)
+
 | ID | VTuber | Palette |
 | :--- | :--- | :--- |
 | `fauna` | **Ceres Fauna** *(default)* | Deep Forest Moss & Antler Gold |
@@ -29,6 +31,8 @@ Inside Fish, you can also run `theme` (or `theme calli`) as a shortcut.
 | `miko` | **Sakura Miko** | Sakura Blossom & Shrine Gold |
 | `pekora` | **Usada Pekora** | Carrot Orange & Bunny Periwinkle |
 | `kronii` | **Ouro Kronii** | Midnight Navy & Clockwork Gold |
+
+*(After editing any palette, regenerate the preview with `python3 themes/generate-palette-gallery.py` — CI verifies it stays in sync.)*
 
 ## Generated Targets
 

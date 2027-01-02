@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install verification dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fish python3-dbus python3-gi
+
+      - name: Run thinkpad-verify (--ci)
+        run: bash .agents/skills/thinkpad-verify/scripts/check.sh --ci
+
+      - name: Verify CLI help flags
+        run: |
+          bash install.sh --help >/dev/null
+          bash btop/build-btop.sh --help >/dev/null
+          bash thinkpad/hibernate/setup-hibernate.sh --help >/dev/null
+          bash themes/apply-theme.sh --list >/dev/null

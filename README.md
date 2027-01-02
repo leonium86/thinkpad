@@ -1,5 +1,7 @@
 # Leonium's ThinkPad Dotfiles
 
+[![CI](https://github.com/leonium86/thinkpad/actions/workflows/ci.yml/badge.svg)](https://github.com/leonium86/thinkpad/actions/workflows/ci.yml)
+
 Cross-distro Linux setup built around the **ThinkPad T480** baseline, featuring selectable **Hololive VTuber** terminal/dev color themes (**Kitty + Fish + Starship + Fastfetch + bat + btop + tmux + Yazi + git-delta + Lazygit + Nano + Git + GitHub CLI + JetBrainsMono Nerd Font**), credential-free **Google Drive (`rclone`)** integration, **LibreOffice** styled after **Microsoft 365 Dark** with Office defaults, **KDE Plasma 6** preferences (with Windows 11 shortcuts & InputActions touchpad gestures), and safe **ThinkPad fan control** (`thinkpad-fand` / `thinkpad-fanctl` / Plasma tray widget).
 
 Supports **Fedora (`dnf`)**, **Arch (`pacman`)**, **Ubuntu/Debian (`apt`)**, and **openSUSE (`zypper`)**.
@@ -92,6 +94,14 @@ All configs include inline `# Toggle:` comments for quick adjustments.
 | **Yazi** | `yazi/yazi.toml` | `~/.config/yazi/yazi.toml` | Terminal file manager (`y` wrapper in Fish cds on exit) |
 
 **Core packages installed by `install.sh`:** `kitty`, `fish`, `git`, `curl`, `unzip`, `fontconfig`, `bat`, `btop`, `fastfetch`, `fzf`, `eza`, `zoxide`, `starship`, `rclone`, `fuse3`, `tmux`, `ripgrep`, `fd`, `jq`, `git-delta` (plus `lazygit` & `yazi` when available in your distro repos; `yazi`/`ya`, `starship`, and `zoxide` fall back to official releases in `~/.local/bin/`), plus **JetBrainsMono Nerd Font** in `~/.local/share/fonts/JetBrainsMonoNerdFont/`.
+
+---
+
+## Hololive Theme Palettes
+
+![Hololive VTuber Dark Palettes](themes/palette-gallery.svg)
+
+Switch anytime with `theme <id>` (see [`themes/README.md`](themes/README.md)). Regenerate after palette edits with `python3 themes/generate-palette-gallery.py`.
 
 ---
 

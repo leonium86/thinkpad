@@ -1,0 +1,320 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="908" height="764" viewBox="0 0 908 764" role="img" aria-label="Hololive VTuber Theme Palettes">
+  <defs>
+    <linearGradient id="grad-fauna" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="50%" stop-color="#52e081"/>
+      <stop offset="100%" stop-color="#d4e67b"/>
+    </linearGradient>
+    <linearGradient id="grad-suisei" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#3b94ff"/>
+      <stop offset="100%" stop-color="#93e2ff"/>
+    </linearGradient>
+    <linearGradient id="grad-gura" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#00c8e8"/>
+      <stop offset="100%" stop-color="#8ff4ff"/>
+    </linearGradient>
+    <linearGradient id="grad-calli" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#991b1b"/>
+      <stop offset="50%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#ff6b7d"/>
+    </linearGradient>
+    <linearGradient id="grad-ina" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6d28d9"/>
+      <stop offset="50%" stop-color="#b96eff"/>
+      <stop offset="100%" stop-color="#e879f9"/>
+    </linearGradient>
+    <linearGradient id="grad-miko" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#db2777"/>
+      <stop offset="50%" stop-color="#ff6ec7"/>
+      <stop offset="100%" stop-color="#ffb8e6"/>
+    </linearGradient>
+    <linearGradient id="grad-pekora" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="50%" stop-color="#ff8c2b"/>
+      <stop offset="100%" stop-color="#ffd08a"/>
+    </linearGradient>
+    <linearGradient id="grad-kronii" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="50%" stop-color="#f5c542"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+  </defs>
+  <rect width="908" height="764" rx="16" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="907" height="763" rx="15.5" fill="none" stroke="#263041"/>
+  <text x="24" y="46" fill="#e6edf3" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700">Hololive VTuber Dark Palettes</text>
+  <text x="24" y="66" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5">8 dark-mode themes generated from themes/palettes/*.env · switch with theme &lt;id&gt;</text>
+  <g transform="translate(24, 78)">
+    <rect width="420" height="152" rx="12" fill="#0a140e" stroke="#1f442f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-fauna)"/>
+    <text x="16" y="32" fill="#e2f2df" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Ceres Fauna</text>
+    <rect x="354.0" y="16" width="50.0" height="20" rx="10" fill="#12241a" stroke="#52e081" stroke-opacity="0.6"/>
+    <text x="379.0" y="30" text-anchor="middle" fill="#52e081" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">fauna</text>
+    <text x="16" y="50" fill="#598268" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Deep Forest Moss &amp; Antler Gold</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#0a140e" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#0a140e</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#12241a" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#12241a</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#52e081" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#52e081</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#d4e67b" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#d4e67b</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#e8b954" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#e8b954</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#52e081" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#52e081</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#e8b954" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#e8b954</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#f26b6b" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#e2f2df" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f26b6b</text>
+    <text x="16" y="141" fill="#598268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.1:1  ·  DIM/BG 2.41:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#52e081" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #52e081</text>
+  </g>
+  <g transform="translate(464, 78)">
+    <rect width="420" height="152" rx="12" fill="#080e21" stroke="#1e3673" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-suisei)"/>
+    <text x="16" y="32" fill="#e3ecff" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Hoshimachi Suisei</text>
+    <rect x="346.8" y="16" width="57.2" height="20" rx="10" fill="#111d42" stroke="#3b94ff" stroke-opacity="0.6"/>
+    <text x="375.4" y="30" text-anchor="middle" fill="#3b94ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">suisei</text>
+    <text x="16" y="50" fill="#5e76ad" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Starry Sapphire &amp; Comet Gold</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#080e21" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#080e21</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#111d42" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#111d42</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#3b94ff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#3b94ff</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#ffd84d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffd84d</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#ff4d6d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4d6d</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#34d399" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#34d399</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#ffd84d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffd84d</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff4d6d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#e3ecff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4d6d</text>
+    <text x="16" y="141" fill="#5e76ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.2:1  ·  DIM/BG 2.30:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#3b94ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #3b94ff</text>
+  </g>
+  <g transform="translate(24, 248)">
+    <rect width="420" height="152" rx="12" fill="#06141c" stroke="#14465e" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-gura)"/>
+    <text x="16" y="32" fill="#dff6fc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Gawr Gura</text>
+    <rect x="361.2" y="16" width="42.8" height="20" rx="10" fill="#0c2836" stroke="#00e0f5" stroke-opacity="0.6"/>
+    <text x="382.6" y="30" text-anchor="middle" fill="#00e0f5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">gura</text>
+    <text x="16" y="50" fill="#4a8296" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Abyssal Aqua &amp; Sharkfin Coral</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#06141c" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#06141c</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#0c2836" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#0c2836</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#00e0f5" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#00e0f5</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#ff5c77" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff5c77</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#8ff4ff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#8ff4ff</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#2ee59d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#2ee59d</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#ffd166" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffd166</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff5c77" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#dff6fc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff5c77</text>
+    <text x="16" y="141" fill="#4a8296" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.7:1  ·  DIM/BG 2.35:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#00e0f5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #00e0f5</text>
+  </g>
+  <g transform="translate(464, 248)">
+    <rect width="420" height="152" rx="12" fill="#0e090a" stroke="#40141b" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-calli)"/>
+    <text x="16" y="32" fill="#f4e7ea" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Mori Calliope</text>
+    <rect x="354.0" y="16" width="50.0" height="20" rx="10" fill="#1d1113" stroke="#ff3b52" stroke-opacity="0.6"/>
+    <text x="379.0" y="30" text-anchor="middle" fill="#ff3b52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">calli</text>
+    <text x="16" y="50" fill="#875a62" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Obsidian Black &amp; Reaper Crimson</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#0e090a" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#0e090a</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#1d1113" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#1d1113</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#ff3b52" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff3b52</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#ff9eb5" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff9eb5</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#f5c542" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f5c542</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#34d399" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#34d399</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#f5c542" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f5c542</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff3b52" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#f4e7ea" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff3b52</text>
+    <text x="16" y="141" fill="#875a62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.4:1  ·  DIM/BG 2.12:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#ff3b52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #ff3b52</text>
+  </g>
+  <g transform="translate(24, 418)">
+    <rect width="420" height="152" rx="12" fill="#110a1c" stroke="#3c2263" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-ina)"/>
+    <text x="16" y="32" fill="#eee4ff" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Ninomae Ina&#x27;nis</text>
+    <rect x="368.4" y="16" width="35.6" height="20" rx="10" fill="#211436" stroke="#b96eff" stroke-opacity="0.6"/>
+    <text x="386.2" y="30" text-anchor="middle" fill="#b96eff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">ina</text>
+    <text x="16" y="50" fill="#735b99" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Void Ink &amp; Tako Halo Gold</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#110a1c" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#110a1c</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#211436" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#211436</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#b96eff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#b96eff</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#e6b84c" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#e6b84c</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#e0b8ff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#e0b8ff</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#3ee0a3" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#3ee0a3</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#e6b84c" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#e6b84c</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff6188" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#eee4ff" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff6188</text>
+    <text x="16" y="141" fill="#735b99" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 15.8:1  ·  DIM/BG 2.15:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#b96eff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #b96eff</text>
+  </g>
+  <g transform="translate(464, 418)">
+    <rect width="420" height="152" rx="12" fill="#1a0d16" stroke="#542646" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-miko)"/>
+    <text x="16" y="32" fill="#ffebf5" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Sakura Miko</text>
+    <rect x="361.2" y="16" width="42.8" height="20" rx="10" fill="#2f1727" stroke="#ff6ec7" stroke-opacity="0.6"/>
+    <text x="382.6" y="30" text-anchor="middle" fill="#ff6ec7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">miko</text>
+    <text x="16" y="50" fill="#946282" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Sakura Blossom &amp; Shrine Gold</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#1a0d16" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#1a0d16</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#2f1727" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#2f1727</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#ff6ec7" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff6ec7</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#ffd166" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffd166</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#ff4757" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4757</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#4ade80" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#4ade80</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#ffd166" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffd166</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff4757" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#ffebf5" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4757</text>
+    <text x="16" y="141" fill="#946282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.6:1  ·  DIM/BG 2.07:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#ff6ec7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #ff6ec7</text>
+  </g>
+  <g transform="translate(24, 588)">
+    <rect width="420" height="152" rx="12" fill="#0b0e1e" stroke="#3d2618" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-pekora)"/>
+    <text x="16" y="32" fill="#e9eefc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Usada Pekora</text>
+    <rect x="346.8" y="16" width="57.2" height="20" rx="10" fill="#151b36" stroke="#ff7a1a" stroke-opacity="0.6"/>
+    <text x="375.4" y="30" text-anchor="middle" fill="#ff7a1a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">pekora</text>
+    <text x="16" y="50" fill="#64709e" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Carrot Orange &amp; Bunny Periwinkle</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#0b0e1e" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#0b0e1e</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#151b36" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#151b36</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#ff7a1a" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff7a1a</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#7ea6ff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#7ea6ff</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#ff4d6d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4d6d</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#34d399" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#34d399</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#ffb347" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffb347</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#ff4d6d" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#e9eefc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ff4d6d</text>
+    <text x="16" y="141" fill="#64709e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 16.5:1  ·  DIM/BG 2.22:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#ff7a1a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #ff7a1a</text>
+  </g>
+  <g transform="translate(464, 588)">
+    <rect width="420" height="152" rx="12" fill="#080c17" stroke="#2e2716" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="6" rx="3" fill="url(#grad-kronii)"/>
+    <text x="16" y="32" fill="#ebe7dc" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15.5" font-weight="700">Ouro Kronii</text>
+    <rect x="346.8" y="16" width="57.2" height="20" rx="10" fill="#10182b" stroke="#f5dc42" stroke-opacity="0.6"/>
+    <text x="375.4" y="30" text-anchor="middle" fill="#f5dc42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">kronii</text>
+    <text x="16" y="50" fill="#6b6d82" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5">Midnight Navy &amp; Clockwork Gold</text>
+    <rect x="16" y="66" width="42" height="34" rx="6" fill="#080c17" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="37.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">BG</text>
+    <text x="37.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#080c17</text>
+    <rect x="65" y="66" width="42" height="34" rx="6" fill="#10182b" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="86.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SURF</text>
+    <text x="86.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#10182b</text>
+    <rect x="114" y="66" width="42" height="34" rx="6" fill="#f5dc42" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="135.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">PRI</text>
+    <text x="135.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f5dc42</text>
+    <rect x="163" y="66" width="42" height="34" rx="6" fill="#5498ff" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="184.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">SEC</text>
+    <text x="184.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#5498ff</text>
+    <rect x="212" y="66" width="42" height="34" rx="6" fill="#ffea8f" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="233.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">TER</text>
+    <text x="233.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#ffea8f</text>
+    <rect x="261" y="66" width="42" height="34" rx="6" fill="#34d399" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="282.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">OK</text>
+    <text x="282.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#34d399</text>
+    <rect x="310" y="66" width="42" height="34" rx="6" fill="#f5dc42" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="331.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">WARN</text>
+    <text x="331.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f5dc42</text>
+    <rect x="359" y="66" width="42" height="34" rx="6" fill="#f87171" stroke="#ffffff" stroke-opacity="0.14"/>
+    <text x="380.0" y="113" text-anchor="middle" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8">ERR</text>
+    <text x="380.0" y="124" text-anchor="middle" fill="#ebe7dc" fill-opacity="0.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8">#f87171</text>
+    <text x="16" y="141" fill="#6b6d82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">FG/BG 15.8:1  ·  DIM/BG 2.14:1</text>
+    <text x="404" y="141" text-anchor="end" fill="#f5dc42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PRIMARY #f5dc42</text>
+  </g>
+</svg>

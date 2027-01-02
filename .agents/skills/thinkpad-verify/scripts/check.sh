@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+CI_MODE=false
+for arg in "$@"; do
+    case "$arg" in
+        --ci) CI_MODE=true ;;
+        -h|--help)
+            echo "Usage: $(basename "$0") [--ci]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg" >&2
+            exit 1
+            ;;
+    esac
+done
+
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 cd "$REPO"
 
@@ -101,6 +116,16 @@ if len(hues) >= 2:
 if not ok:
     sys.exit(1)
 PY
+
+echo "=== PALETTE GALLERY ==="
+if [ -f themes/generate-palette-gallery.py ]; then
+    python3 themes/generate-palette-gallery.py --check || FAIL=1
+fi
+
+if $CI_MODE; then
+    echo "=== CI MODE: SKIPPING LIVE SYSTEM CHECKS ==="
+    exit "$FAIL"
+fi
 
 echo "=== KDE DRY-RUN ==="
 if [ -x kde/setup-kde.sh ]; then
