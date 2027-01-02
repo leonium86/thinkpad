@@ -37,4 +37,5 @@ jobs:
           bash btop/build-btop.sh --help >/dev/null
           bash thinkpad/hibernate/setup-hibernate.sh --help >/dev/null
           bash thinkpad/power-profile-guard/setup-power-profile-guard.sh --help >/dev/null
+          bash thinkpad/system-tweaks/setup-system-tweaks.sh --help >/dev/null
           bash themes/apply-theme.sh --list >/dev/null

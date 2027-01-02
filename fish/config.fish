@@ -145,6 +145,39 @@ if status is-interactive
         end
     end
 
+    # One-command system update + dotfiles verification (`sysup`)
+    function sysup --inherit-variable _dotfiles_dir
+        if type -q dnf
+            echo "==> Updating system packages (dnf)..."
+            sudo dnf upgrade $argv
+        else if type -q pacman
+            echo "==> Updating system packages (pacman)..."
+            sudo pacman -Syu $argv
+        else if type -q apt
+            echo "==> Updating system packages (apt)..."
+            sudo apt update; and sudo apt upgrade $argv
+        else if type -q zypper
+            echo "==> Updating system packages (zypper)..."
+            sudo zypper dup $argv
+        end
+        if type -q flatpak
+            echo "==> Updating Flatpak apps..."
+            flatpak update
+        end
+        if test -x "$_dotfiles_dir/btop/build-btop.sh"
+            echo "==> Checking patched btop..."
+            "$_dotfiles_dir/btop/build-btop.sh"
+        end
+        if test -x "$_dotfiles_dir/.agents/skills/thinkpad-verify/scripts/check.sh"
+            echo "==> Running thinkpad-verify..."
+            bash "$_dotfiles_dir/.agents/skills/thinkpad-verify/scripts/check.sh"
+        end
+        if type -q dnf
+            echo "==> Checking if reboot is required..."
+            dnf needs-restarting -r; or true
+        end
+    end
+
     # Starship prompt (reads ~/.config/dotfiles-theme/starship.toml when themed)
     if type -q starship
         starship init fish | source

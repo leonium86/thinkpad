@@ -4,6 +4,23 @@
 
 ---
 
+## 2027-01-02 (f) — Add `sysup` Helper, Firefox `user.js`, `system-tweaks/`, `journald` Cap & Quiet `drkonqi` Pickup
+
+**Base commit:** `ed1dd08` (`main`)  
+**What changed:**
+- **Fish `sysup` helper ([`fish/config.fish`](fish/config.fish)):** One-command updater running `dnf`/`pacman`/`apt`/`zypper` upgrade, `flatpak update`, `btop/build-btop.sh` stamp check, `thinkpad-verify`, and `dnf needs-restarting -r`.
+- **Firefox defaults ([`firefox/user.js`](firefox/user.js), [`firefox/README.md`](firefox/README.md)):** Site-safe config locking in VA-API HW decode (`gfx.webrender.all`, `media.ffmpeg.vaapi.enabled`, `media.rdd-ffmpeg.enabled`, `media.hardware-video-decoding.force-enabled`), KDE XDG file picker portal, and disabling telemetry/studies/Pocket/sponsored content. Installed to `~/.config/mozilla/firefox/x9z9rslq.default-release/user.js` (Fedora XDG path; profile ID not tracked in git).
+- **Host tweaks module ([`thinkpad/system-tweaks/`](thinkpad/system-tweaks/README.md)):** Opt-in [`setup-system-tweaks.sh`](thinkpad/system-tweaks/setup-system-tweaks.sh) capturing `--multimedia` (RPM Fusion + `ffmpeg` + `intel-media-driver`), `--dot` (strict Quad9/Cloudflare DoT), `--boot` (disable `NetworkManager-wait-online.service`), `--zram` (`swappiness=180`, `page-cluster=0`, `watermark_boost_factor=0`, `watermark_scale_factor=125`), and `--journald` (`SystemMaxUse=200M`, `SystemMaxFileSize=50M`), plus `--all` and `--dry-run`.
+- **Live host cleanup:** Applied `--journald` (`/etc/systemd/journald.conf.d/size.conf`), and masked/reset `drkonqi-coredump-pickup.service` (known `RuntimeMaxSec=30 minutes` timeout noise; `drkonqi-coredump-launcher.socket` stays `active`).
+- Updated [`thinkpad/README.md`](thinkpad/README.md), [`README.md`](README.md), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`setup-system-tweaks.sh --help`).
+
+### Verification
+- `bash -n`, `fish -n`, `setup-system-tweaks.sh --all --dry-run`, and `fish -i -c 'type -q sysup'` passed.
+- Both `systemctl --failed` and `systemctl --user --failed` are now **empty** (`[]`).
+- `thinkpad-verify` (`check.sh`) passed cleanly.
+
+---
+
 ## 2027-01-02 (e) — Add `power-profile-guard` & Battery Profile Check in `thinkpad-verify`
 
 **Base commit:** `b88d7eb` (`main`)  
