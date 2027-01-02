@@ -168,6 +168,19 @@ if command -v busctl >/dev/null 2>&1; then
     can_hib="$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate 2>/dev/null | awk -F'"' '{print $2}' || echo unknown)"
     lid_act="$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch 2>/dev/null | awk -F'"' '{print $2}' || echo unknown)"
     printf "sleep/hibernate: lid=%s, CanHibernate=%s\n" "$lid_act" "$can_hib"
+    pp_act="$(busctl get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null | awk -F'"' '{print $2}' || echo unknown)"
+    ac_on="unknown"
+    for ps in /sys/class/power_supply/*; do
+        if [ -r "$ps/type" ] && [ -r "$ps/online" ] && [ "$(cat "$ps/type")" = "Mains" ]; then
+            ac_on="$(cat "$ps/online")"
+            [ "$ac_on" = "1" ] && break
+        fi
+    done
+    if [ "$ac_on" = "0" ] && [ "$pp_act" = "performance" ]; then
+        echo "power-profile: WARNING ($pp_act on battery!)"
+    else
+        printf "power-profile: %s (AC=%s)\n" "$pp_act" "$ac_on"
+    fi
 fi
 if command -v thinkpad-fanctl >/dev/null 2>&1; then
     thinkpad-fanctl status 2>&1 | grep -E '^(Mode|Fan level|Status):' || true

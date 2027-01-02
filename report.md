@@ -4,6 +4,28 @@
 
 ---
 
+## 2027-01-02 (e) — Add `power-profile-guard` & Battery Profile Check in `thinkpad-verify`
+
+**Base commit:** `b88d7eb` (`main`)  
+**What changed:**
+- Added [`thinkpad/power-profile-guard/`](thinkpad/power-profile-guard/) (opt-in; **not** auto-run by `install.sh`):
+  - [`power-profile-guard.sh`](thinkpad/power-profile-guard/power-profile-guard.sh): checks if all `Mains` supplies report `online=0`; if `ActiveProfile` is `performance` (or `tuned-adm active` is `throughput-performance`), switches back to `balanced` (`balanced-battery` on battery) via `busctl` (falling back to `tuned-adm`) and logs via `logger`.
+  - [`99-power-profile-guard.rules`](thinkpad/power-profile-guard/99-power-profile-guard.rules) + [`power-profile-guard.service`](thinkpad/power-profile-guard/power-profile-guard.service): triggers on AC unplug (`udev` → `systemctl --no-block start`) and once at boot (`multi-user.target`, after `tuned-ppd.service`).
+  - [`setup-power-profile-guard.sh`](thinkpad/power-profile-guard/setup-power-profile-guard.sh) (`--dry-run`, `--uninstall`) and [`README.md`](thinkpad/power-profile-guard/README.md).
+- Added a live `power-profile` check to [`.agents/skills/thinkpad-verify/scripts/check.sh`](.agents/skills/thinkpad-verify/scripts/check.sh) (warns if `performance` is active while `AC=0`), updated [`SKILL.md`](.agents/skills/thinkpad-verify/SKILL.md), [`thinkpad/README.md`](thinkpad/README.md), [`README.md`](README.md), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`--help` check).
+- Archived `2026-12-28 (d)/(c)/(b)` entries verbatim to [`report-archive.md`](report-archive.md) to keep `report.md` compact.
+
+### Why & Host Context
+- Earlier today, `tuned` stayed manually pinned to `throughput-performance` on battery (`~3.4 GHz` idle, `51–55°C` spiking to `65°C`). Switching to `balanced-battery` dropped idle clocks to `750–800 MHz` and temps to `45–46°C`.
+- Also completed today on the host (outside repo): enabled RPM Fusion Free/Nonfree + full `ffmpeg` + nonfree `intel-media-driver` (unlocking H.264/HEVC/VC-1 HW decode & encode in `vainfo`), and strict DNS-over-TLS (`Quad9` primary + `Cloudflare` failover, `DNSOverTLS=yes`) in `/etc/systemd/resolved.conf.d/dot.conf`.
+
+### Verification
+- `bash -n` passed on all new/edited scripts; `setup-power-profile-guard.sh --dry-run` verified.
+- Installed live via `pkexec`: `power-profile-guard.service` `enabled`, SELinux labels `bin_t`/`power_unit_file_t`/`udev_rules_t`.
+- `check.sh` passed (`power-profile: balanced (AC=0)`, all checks green).
+
+---
+
 ## 2027-01-02 (d) — Harden GitHub Repo, Actions Supply Chain & Secret Guards
 
 **Base commit:** `e59999f` (`main`)  
@@ -182,62 +204,6 @@
 - `drkonqi-coredump-pickup.service` (OS/KDE unit, outside this repo) has timed out across boots and was intentionally left alone.
 
 ---
-
-## 2026-12-28 (d) — Show `user@host` (`leo@feds`) in Starship Prompt
-
-**Base commit:** `6768ce2` (`main`)  
-**What changed:** Updated `[username]` and `[hostname]` in both [`starship/starship.toml`](starship/starship.toml) and [`themes/apply-theme.sh`](themes/apply-theme.sh) to set `show_always = true` and render `leo@feds ` (with `@` tinted to `$MUTED`, matching Fastfetch's title separator).
-
-### Why
-- Starship previously hid `leo` on local terminals (`show_always = false`) while keeping `feds` visible (`ssh_only = false`), displaying only `feds 󰉋 ~`.
-
-### Verification
-- `bash -n themes/apply-theme.sh` passed.
-- Regenerated `~/.config/dotfiles-theme/starship.toml` via `themes/apply-theme.sh --no-kde-colors --no-wallpaper miko`.
-- Verified `STARSHIP_CONFIG=~/.config/dotfiles-theme/starship.toml starship prompt` renders `leo@feds` cleanly.
-
----
-
-## 2026-12-28 (c) — Show Per-Battery `BAT0`/`BAT1` Labels with Inline Health in Fastfetch
-
-**Base commit:** `b2361b6` (`main`)  
-**What changed:** Replaced the generic `battery` module (which hid which battery was `BAT0` vs `BAT1`) and separate `Bat Health` row in [`fastfetch/config.jsonc`](fastfetch/config.jsonc) with two `command` modules (`BAT0` and `BAT1`) styled with the existing `keyColor: "32"` (auto-synced to `$SECONDARY` by `themes/apply-theme.sh`).
-
-### Details
-- Format: `<pct>% [Charging|Discharging|Full] (health <h>%, <c> cycles)` — omits `[Not charging]` / `[Unknown]` just like Fastfetch's built-in module.
-- Charge percentage is color-coded (green `≥ 50%`, yellow `20–49%`, red `< 20%`); Fastfetch strips ANSI cleanly when `--pipe true`.
-- Falls back to `charge_full`/`charge_full_design` if `energy_*` files are absent, and exits `1` when a battery is missing/not present so Fastfetch silently skips it on desktops, VMs, or single-battery laptops.
-
-### Verification
-- Regenerated `~/.config/dotfiles-theme/fastfetch.jsonc` via `themes/apply-theme.sh --no-kde-colors --no-wallpaper miko`.
-- Verified both `fastfetch -c ~/.config/dotfiles-theme/fastfetch.jsonc --pipe true` and `--pipe false`:
-  - `BAT0 󰄾 73% (health 79%, 952 cycles)`
-  - `BAT1 󰄾 49% [Discharging] (health 83%, 29 cycles)`
-- Confirmed truecolor key tinting (`#ffd166`) matches `CPU`/`Memory`/`Storage`.
-
----
-
-## 2026-12-28 (b) — Patch `btop` for ThinkPad Dual-Battery Combined Stats & Signed Wattage
-
-**Base commit:** `e644d19` (`main`)  
-**Issue reported:** On the ThinkPad T480 (`BAT0` internal + `BAT1` external), `btop` 1.4.7 displayed `BAT○ 73% 0.00W` even while the laptop was actively discharging `BAT1` (~9–22 W).
-
-### Root Cause
-- Upstream `btop` v1.4.7 `selected_battery = "Auto"` picks the first `type == "Battery"` entry from an `std::unordered_map` (`BAT0`, which was idle with `status=Not charging`, `power_now=0`, `73%`) and ignores `BAT1` (`Discharging`, `54–56%`, `9–22 W`).
-- Upstream `btop` also omits `+`/`-` signs on battery wattage and miscalculates top-bar width/spacing when `str_time` or the 10-block meter is shown on narrow terminals.
-
-### What Changed
-- **[`btop/patches/dual-battery.patch`](btop/patches/dual-battery.patch)** (against upstream `aristocratos/btop` `v1.4.7`):
-  - `src/linux/btop_collect.cpp`: When `selected_battery == "Auto"` and multiple `Battery` devices exist, sums `energy_now`/`energy_full` (converting `charge * voltage` to µWh when needed) for energy-weighted combined percentage, sums signed power (`+` charging / `-` discharging), computes combined time remaining, and tags `status` with the single active battery name (`discharging:BAT1` / `charging:BAT0`, falling back to `BAT` when multiple or none are active). Keeps `watts` as non-negative magnitude (preserving `-1` sentinel for unavailable). Single-battery / explicit `selected_battery` modes still work and preserve signs.
-  - `src/btop_draw.cpp`: Parses `state:label` from `status`, prefixes wattage with `+` (charging) / `-` (discharging) when `> 0`, prints the active label (`BAT0`/`BAT1`/`BAT`), fixes the missing space accounting in `bat_text_len` + adds a crisp `┌─┐` spacer before `- 2000ms +`, and adjusts thresholds (hide time below `88` cols, hide 10-block meter below `112` cols, match clock truncation threshold).
-- **[`btop/build-btop.sh`](btop/build-btop.sh):** Reproducible user-space builder that clones `btop` `v1.4.7` into `${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-btop-build/`, applies `dual-battery.patch`, builds with `make -j$(nproc)` (zero `sudo`), and installs to `~/.local/bin/btop` (which precedes `/usr/bin/btop` in both Fish and `systemd --user` `PATH` for `Ctrl+Shift+Esc`).
-- **[`install.sh`](install.sh) & [`README.md`](README.md):** Wired `btop/build-btop.sh` into `install.sh` (non-fatal fallback to distro `btop`) and updated documentation.
-
-### Verification
-- Built cleanly with `g++ 16.2.1` (`-std=c++23 -Wall -Wextra -pedantic`, zero errors/warnings) and installed to `~/.local/bin/btop` (`btop 1.4.7+6e39144`).
-- `which -a btop` in Fish resolves `~/.local/bin/btop` first; `systemctl --user show-environment` confirms `/home/leo/.local/bin` precedes `/usr/bin`.
-- Verified rendered top bar in a real PTY across `80x28`, `96x28`, `100x28`, and `120x28` — zero overlap, crisp `┌─┐` divider, live sysfs match (`BAT1▼ 59% 01:35 -21.87W`).
-- `bash -n install.sh btop/build-btop.sh` and `./btop/build-btop.sh --dry-run` passed.
 
 ---
 

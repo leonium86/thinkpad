@@ -1,0 +1,11 @@
+[Unit]
+Description=Prevent performance power profile from staying active on battery
+After=tuned.service tuned-ppd.service
+Wants=tuned-ppd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/power-profile-guard
+
+[Install]
+WantedBy=multi-user.target

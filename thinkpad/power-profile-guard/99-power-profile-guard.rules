@@ -1,0 +1,2 @@
+# Trigger power-profile-guard when AC mains power is unplugged.
+ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", ENV{POWER_SUPPLY_ONLINE}=="0", RUN+="/usr/bin/systemctl --no-block start power-profile-guard.service"
